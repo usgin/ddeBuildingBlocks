@@ -28,6 +28,8 @@ import io
 import json
 import sys
 import yaml
+
+from bb_examples import gather_examples
 from pathlib import Path
 
 # tools/resolve_schema.py -- the same resolver that writes resolvedSchema.json,
@@ -66,43 +68,19 @@ REMOTE_LOCK = REPO_ROOT / "vendor" / "remote-lock.json"
 def find_example_schema_pairs():
     """Find all (example.json, schema.yaml) pairs in the sources tree.
 
-    Two sources are merged and de-duplicated:
-      1. every ``example*.json`` sitting beside a ``schema.yaml`` (the fast
-         default), and
-      2. every ``*.json`` registered as a snippet ``ref`` in an
-         ``examples.yaml`` — this catches examples whose filename does not
-         match the ``example*`` glob (e.g. ``CDIF-XAS-Full.json``), validated
-         against the ``schema.yaml`` of the block that registers them.
+    Discovery per block is ``bb_examples.gather_examples`` -- ``examples.yaml``
+    refs union the ``example*.json`` glob -- shared with validate_shacl.py and
+    audit_building_blocks.py since 2026-11-20. It lived here as a local merge of
+    the two sources, which is why this tool saw all 168 examples while the other
+    two still globbed and missed two of them.
 
-    Negative-test fixtures (referenced from ``tests.yaml``, not
-    ``examples.yaml``) are intentionally not picked up.
+    Negative-test fixtures (in ``tests/``, registered in ``tests.yaml``) are
+    intentionally not picked up.
     """
     pairs = {}  # (example_path, schema_path) -> None; dict preserves order + dedupes
-
-    def add(example_path: Path, schema_path: Path):
-        if example_path.exists() and schema_path.exists():
+    for schema_path in sorted(SOURCES_DIR.rglob("schema.yaml")):
+        for example_path in gather_examples(schema_path.parent):
             pairs.setdefault((example_path.resolve(), schema_path.resolve()), None)
-
-    # 1. example*.json glob
-    for example_path in sorted(SOURCES_DIR.rglob("example*.json")):
-        add(example_path, example_path.parent / "schema.yaml")
-
-    # 2. examples.yaml snippet refs
-    for examples_yaml in sorted(SOURCES_DIR.rglob("examples.yaml")):
-        try:
-            entries = yaml.safe_load(examples_yaml.read_text(encoding="utf-8")) or []
-        except Exception:
-            continue
-        if not isinstance(entries, list):
-            continue
-        schema_path = examples_yaml.parent / "schema.yaml"
-        for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            for snippet in entry.get("snippets", []) or []:
-                ref = snippet.get("ref") if isinstance(snippet, dict) else None
-                if isinstance(ref, str) and ref.endswith(".json"):
-                    add(examples_yaml.parent / ref, schema_path)
 
     return sorted(pairs.keys())
 
@@ -161,20 +139,58 @@ def resolve_for_validation(schema_path: Path) -> dict:
         return _require_resolved(resolved, schema_path)
 
 
+# Memo for load_schema, keyed on (schema path, live). Ported from
+# geochemBuildingBlocks on 2026-11-21, where it was the one thing that copy had
+# and this one did not -- so a blind sync of this tool would have deleted it.
+#
+# The cheap half: a corpus validates more examples than it has schemas (168 over
+# 86 distinct here), so the snapshot branch re-parses the same
+# resolvedSchema.json about twice on average. Pointless rather than expensive.
+#
+# The half it exists for is --live. resolve_file() re-expands every external
+# file from scratch, twice per $def, with no memo of its own, so cost grows
+# combinatorially with the reference graph's breadth. In geochem -- 601 example
+# calls over 86 schemas, a far wider graph -- the uncached --live path stopped
+# finishing at all: three runs killed after 3, 8 and 9 hours pegged at 100% CPU.
+#
+# Sharing one dict across validators is safe because nothing mutates a loaded
+# schema: the single `schema.pop` happens below before the memo is written, and
+# validate_example only reads it (Draft202012Validator, then iter_errors).
+# Checked at both call sites on 2026-11-21. A caller that starts mutating a
+# returned schema has to copy it, or it will poison every later example sharing
+# that schema -- and the symptom would be a verdict that depends on validation
+# ORDER, which no gate here would catch.
+#
+# A raised UnresolvedRefs is deliberately not memoized: the retry costs time but
+# keeps each example reporting its own error, as it did before.
+_SCHEMA_CACHE: dict = {}
+
+
 def load_schema(schema_path: Path, live: bool):
     """Return (schema, source) for validation.
 
     source is "snapshot" when the committed resolvedSchema.json was used and
     "resolved" when the schema was re-resolved over the network -- either
     because --live was passed or because the block has no snapshot yet.
+
+    Memoized on (path, live); see _SCHEMA_CACHE above for why that is safe.
     """
+    key = (str(schema_path.resolve()), live)
+    if key in _SCHEMA_CACHE:
+        return _SCHEMA_CACHE[key]
+
+    result = None
     if not live:
         snapshot = schema_path.parent / "resolvedSchema.json"
         if snapshot.exists():
             schema = json.loads(snapshot.read_text(encoding="utf-8"))
             schema.pop("$schema", None)
-            return schema, "snapshot"
-    return resolve_for_validation(schema_path), "resolved"
+            result = (schema, "snapshot")
+    if result is None:
+        result = (resolve_for_validation(schema_path), "resolved")
+
+    _SCHEMA_CACHE[key] = result
+    return result
 
 
 SEVERITIES = ("Violation", "Warning", "Info")
@@ -396,6 +412,29 @@ def validate_example(example_path: Path, schema: dict):
 
 
 def main():
+    # Ported from geochemBuildingBlocks 2026-11-21, the second thing that copy
+    # had and this one did not. This is the OUTPUT half of the cp1252 trap whose
+    # input half is already recorded in CLAUDE.md: reading an example with a
+    # bare open() used to raise UnicodeDecodeError, and printing a diagnostic
+    # that quotes one raises UnicodeEncodeError on a Windows cp1252 stdout.
+    # Fixing the read side left the write side live.
+    #
+    # Reachable here, not hypothetical. The same two niaidDataset examples carry
+    # characters cp1252 cannot encode -- exampleDryadP79tm37.json has 'L' with
+    # stroke (U+0141) in an author name, exampleVdjPrjna272713.json a tilde
+    # operator (U+223C) -- so if either ever failed, the error message quoting
+    # its content would crash the gate instead of reporting a failure, and a
+    # traceback reads as a broken tool rather than as a bad example. Demonstrated
+    # by accident on 2026-11-21: a one-line probe printing those characters
+    # raised exactly this.
+    #
+    # errors="replace" rather than "strict": a diagnostic that cannot render one
+    # character should still print, and losing a glyph beats losing the report.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError):
+        pass
+
     parser = argparse.ArgumentParser(description="Validate all example JSON files against their schemas.")
     parser.add_argument("--verbose", "-v", action="store_true", help="Show pass/fail for each example")
     parser.add_argument("--filter", "-f", type=str, default="", help="Only validate paths containing this string")
