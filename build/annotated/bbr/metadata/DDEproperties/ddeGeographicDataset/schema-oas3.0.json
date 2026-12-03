@@ -180,22 +180,33 @@
                 "type": "string"
               },
               "minItems": 1,
-              "description": "MUST be sf: (<http://www.opengis.net/ont/sf#>) SimpleFeature geometry type. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl"
+              "description": "Optional; should be an sf: (<http://www.opengis.net/ont/sf#>) SimpleFeature geometry type -- nothing checks it (review IG-1.2-simpleFeature). See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl"
             },
             "geosparql:asWKT": {
               "type": "object",
               "properties": {
                 "@type": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "contains": {
-                    "enum": [
-                      "geosparql:wktLiteral"
-                    ]
-                  },
-                  "minItems": 1
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "geosparql:wktLiteral"
+                      ]
+                    },
+                    {
+                      "type": "array",
+                      "description": "deprecated, invalid JSON-LD; use the string form",
+                      "items": {
+                        "type": "string"
+                      },
+                      "contains": {
+                        "enum": [
+                          "geosparql:wktLiteral"
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  ]
                 },
                 "@value": {
                   "type": "string",
@@ -257,7 +268,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.spatialExtent",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/spatialExtent/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -355,13 +366,13 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.additionalProperty",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/additionalProperty/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
     },
     "cdif.bbr.metadata.schemaorgProperties.identifier": {
-      "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+      "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
       "type": "object",
       "properties": {
         "@type": {
@@ -428,7 +439,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.identifier",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/identifier/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -451,7 +462,7 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.objectReference",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-11-30"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/objectReference/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -471,7 +482,7 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -524,6 +535,18 @@
           "type": "string",
           "description": "A representative code for this keyword in the controlled vocabulary. Analogous to skos:Notation",
           "x-jsonld-id": "http://schema.org/termCode"
+        },
+        "schema:about": {
+          "description": "What this term is about, or the part it plays in the record, as EITHER a plain string OR an object reference ({\"@id\": \"<uri>\"}). schema.org lists schema:DefinedTerm in the domain of schema:about. In CDIF records it marks where a keyword came from when that is not the dataset's own description: for example 'DCATtheme' for a keyword taken from dcat:theme, or 'portal level value' for one that describes the source portal and not the dataset.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+            }
+          ],
+          "x-jsonld-id": "http://schema.org/about"
         }
       },
       "allOf": [
@@ -559,7 +582,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.definedTerm",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/definedTerm/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -586,7 +609,7 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTerm/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -604,47 +627,17 @@
           "type": "object",
           "properties": {
             "@context": {
-              "description": "JSON-LD context declaring the skos namespace prefix. May be a single object or an array of strings and objects.",
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "skos": {
-                      "enum": [
-                        "http://www.w3.org/2004/02/skos/core#"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "skos"
+              "description": "JSON-LD context (an object) declaring the skos namespace prefix.",
+              "type": "object",
+              "properties": {
+                "skos": {
+                  "enum": [
+                    "http://www.w3.org/2004/02/skos/core#"
                   ]
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "object"
-                      }
-                    ]
-                  },
-                  "contains": {
-                    "type": "object",
-                    "properties": {
-                      "skos": {
-                        "enum": [
-                          "http://www.w3.org/2004/02/skos/core#"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "skos"
-                    ]
-                  }
                 }
+              },
+              "required": [
+                "skos"
               ]
             },
             "@id": {
@@ -1087,13 +1080,15 @@
             },
             "@language": {
               "type": "string",
-              "description": "BCP 47 language tag (e.g. en, fr, de)."
+              "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+              "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
             }
           },
           "required": [
             "@value",
             "@language"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "x-jsonld-prefixes": {
@@ -1103,7 +1098,7 @@
         "itemIdentifier": "cdif.bbr.metadata.skosProperties.skosConcept",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/skosProperties/skosConcept/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1546,7 +1541,7 @@
     "itemIdentifier": "dde.bbr.metadata.DDEproperties.ddeGeographicDataset",
     "register": "https://usgin.github.io/ddeBuildingBlocks/build/register.json",
     "version": "0.1",
-    "dateOfLastChange": "2026-11-20"
+    "dateOfLastChange": "2026-11-18"
   },
   "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
 }

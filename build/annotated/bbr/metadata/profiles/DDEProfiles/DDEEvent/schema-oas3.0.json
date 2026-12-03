@@ -153,7 +153,7 @@
         "itemIdentifier": "dde.bbr.metadata.DDEproperties.ddeCore",
         "register": "https://usgin.github.io/ddeBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-20"
+        "dateOfLastChange": "2026-11-17"
       },
       "x-schema-source": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeCore/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -198,8 +198,27 @@
               "format": "uri",
               "description": "identifier for a named time ordinal era that is younger bound of time interval, e.g. 'isc:LowerDevonian' ",
               "x-jsonld-id": "http://www.w3.org/2006/time#intervalFinishedBy"
+            },
+            "time:hasBeginning": {
+              "x-jsonld-id": "http://www.w3.org/2006/time#hasBeginning",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/instant_type"
+                }
+              ]
+            },
+            "time:hasEnd": {
+              "x-jsonld-id": "http://www.w3.org/2006/time#hasEnd",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/instant_type"
+                }
+              ]
             }
           },
+          "required": [
+            "@type"
+          ],
           "anyOf": [
             {
               "required": [
@@ -238,7 +257,7 @@
                 "schema"
               ],
               "additionalProperties": true,
-              "description": "Must exactly match the specified @context object."
+              "description": "Optional. If given, must bind time to http://www.w3.org/2006/time# and schema to http://schema.org/; other prefixes may also be declared."
             },
             "@type": {
               "default": [
@@ -256,64 +275,25 @@
               "minItems": 1
             },
             "time:hasBeginning": {
-              "type": "object",
-              "properties": {
-                "@type": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "contains": {
-                    "enum": [
-                      "time:Instant"
-                    ]
-                  },
-                  "minItems": 1
-                },
-                "time:inTimePosition": {
-                  "x-jsonld-id": "http://www.w3.org/2006/time#inTimePosition",
-                  "allOf": [
-                    {
-                      "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/timePosition_type"
-                    }
-                  ]
+              "x-jsonld-id": "http://www.w3.org/2006/time#hasBeginning",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/numericInstant_type"
                 }
-              },
-              "required": [
-                "time:inTimePosition"
-              ],
-              "x-jsonld-id": "http://www.w3.org/2006/time#hasBeginning"
+              ]
             },
             "time:hasEnd": {
-              "type": "object",
-              "properties": {
-                "@type": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "contains": {
-                    "enum": [
-                      "time:Instant"
-                    ]
-                  },
-                  "minItems": 1
-                },
-                "time:inTimePosition": {
-                  "x-jsonld-id": "http://www.w3.org/2006/time#inTimePosition",
-                  "allOf": [
-                    {
-                      "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/timePosition_type"
-                    }
-                  ]
+              "x-jsonld-id": "http://www.w3.org/2006/time#hasEnd",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/numericInstant_type"
                 }
-              },
-              "required": [
-                "time:inTimePosition"
-              ],
-              "x-jsonld-id": "http://www.w3.org/2006/time#hasEnd"
+              ]
             }
           },
+          "required": [
+            "@type"
+          ],
           "anyOf": [
             {
               "required": [
@@ -385,6 +365,45 @@
         }
       ],
       "$defs": {
+        "instant_type": {
+          "anyOf": [
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/numericInstant_type"
+            },
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/calendarInstant_type"
+            }
+          ]
+        },
+        "numericInstant_type": {
+          "type": "object",
+          "properties": {
+            "@type": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "contains": {
+                "enum": [
+                  "time:Instant"
+                ]
+              },
+              "minItems": 1
+            },
+            "time:inTimePosition": {
+              "x-jsonld-id": "http://www.w3.org/2006/time#inTimePosition",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.temporalExtent/$defs/timePosition_type"
+                }
+              ]
+            }
+          },
+          "required": [
+            "@type",
+            "time:inTimePosition"
+          ]
+        },
         "calendarInstant_type": {
           "type": "object",
           "properties": {
@@ -434,8 +453,16 @@
               "minItems": 1
             },
             "time:hasTRS": {
-              "type": "string",
-              "description": "identifier for a temporal reference system; default is million years before prsent as a decimal number",
+              "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                }
+              ],
               "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime",
               "x-jsonld-id": "http://www.w3.org/2006/time#hasTRS"
             },
@@ -459,7 +486,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.temporalExtent",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/temporalExtent/schema.json",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -561,7 +588,7 @@
         "itemIdentifier": "dde.bbr.metadata.DDEproperties.ddeResourceType",
         "register": "https://usgin.github.io/ddeBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-20"
+        "dateOfLastChange": "2026-11-13"
       },
       "x-schema-source": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeResourceType/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -576,6 +603,7 @@
           "description": "JSON-LD context declaring namespace prefixes used in the metadata record.",
           "properties": {
             "schema": {
+              "description": "Must be http://schema.org/ (http, not https). https://schema.org/ is a different IRI: under it schema:Dataset expands to a term no CDIF shape targets, and this const rejects it. Many generators emit an https schema.org context, so check it first when a record fails here (review G11).",
               "enum": [
                 "http://schema.org/"
               ]
@@ -583,11 +611,6 @@
             "dcterms": {
               "enum": [
                 "http://purl.org/dc/terms/"
-              ]
-            },
-            "spdx": {
-              "enum": [
-                "http://spdx.org/rdf/terms#"
               ]
             },
             "dcat": {
@@ -598,6 +621,61 @@
             "prov": {
               "enum": [
                 "http://www.w3.org/ns/prov#"
+              ]
+            },
+            "spdx": {
+              "enum": [
+                "http://spdx.org/rdf/terms#"
+              ]
+            },
+            "skos": {
+              "enum": [
+                "http://www.w3.org/2004/02/skos/core#"
+              ]
+            },
+            "time": {
+              "enum": [
+                "http://www.w3.org/2006/time#"
+              ]
+            },
+            "xsd": {
+              "enum": [
+                "http://www.w3.org/2001/XMLSchema#"
+              ]
+            },
+            "rdf": {
+              "enum": [
+                "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+              ]
+            },
+            "odrl": {
+              "enum": [
+                "http://www.w3.org/ns/odrl/2/"
+              ]
+            },
+            "dqv": {
+              "enum": [
+                "http://www.w3.org/ns/dqv#"
+              ]
+            },
+            "geosparql": {
+              "enum": [
+                "http://www.opengis.net/ont/geosparql#"
+              ]
+            },
+            "cdi": {
+              "enum": [
+                "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
+              ]
+            },
+            "cdif": {
+              "enum": [
+                "https://w3id.org/cdif/"
+              ]
+            },
+            "wd": {
+              "enum": [
+                "https://www.wikidata.org/entity/"
               ]
             }
           },
@@ -613,24 +691,10 @@
           "description": "The URI for the resource should be the @id value for the root of the JSON instance document tree. Must be an IRI (e.g. https://doi.org/..., urn:..., or a relative URI like #localid). Note that this identifier can be interpreted to identify the resource that is the subject of this metadata record, or the JSON-LD object that is the digital object containing the metadata information."
         },
         "@type": {
-          "description": "a schema.org Class that specifies the expected information content for the metadata record. The array must include at least one schema.org type value. Default is schema:Dataset.",
+          "description": "The types of the described resource. The array must include schema:Dataset. Further types may be added, from schema.org (e.g. schema:Collection, schema:SoftwareSourceCode, schema:Product) or from other vocabularies (e.g. dcat:Dataset), so a record can state its domain or catalogue types alongside the schema.org one. dcat:CatalogRecord is not one of them: a catalog record is marked by schema:additionalType {\"@id\": \"dcat:CatalogRecord\"}, never by @type.",
           "type": "array",
           "items": {
-            "type": "string",
-            "enum": [
-              "schema:CreativeWork",
-              "schema:SoftwareApplication",
-              "schema:SoftwareSourceCode",
-              "schema:Product",
-              "schema:WebAPI",
-              "schema:Dataset",
-              "schema:DigitalDocument",
-              "schema:Collection",
-              "schema:ImageObject",
-              "schema:DataCatalog",
-              "schema:DefinedTermSet",
-              "schema:MediaObject"
-            ]
+            "type": "string"
           },
           "default": [
             "schema:Dataset"
@@ -640,6 +704,14 @@
             "enum": [
               "schema:Dataset"
             ]
+          },
+          "not": {
+            "contains": {
+              "enum": [
+                "dcat:CatalogRecord",
+                "http://www.w3.org/ns/dcat#CatalogRecord"
+              ]
+            }
           }
         },
         "schema:name": {
@@ -667,7 +739,6 @@
         "schema:additionalType": {
           "description": "identifiers for datatypes from other vocabularies (not schema.org) that apply to this metadata.",
           "type": "array",
-          "minItems": 0,
           "items": {
             "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/cdifConceptOrTermOrString"
           },
@@ -686,7 +757,7 @@
                 "description": "IRI for an equivalent resource or alternate identifier",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -716,18 +787,19 @@
         },
         "schema:dateModified": {
           "type": "string",
-          "description": "ISO8601 formatted date (and optional time if relevant) when Dataset was last updated",
+          "description": "ISO 8601 date (and optional time if relevant) when the Dataset was last updated; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.",
+          "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$",
           "x-jsonld-id": "http://schema.org/dateModified"
         },
         "schema:datePublished": {
           "type": "string",
-          "description": "ISO8601 formatted date (and optional time if relevant) when Dataset was made public.",
+          "description": "ISO 8601 date (and optional time if relevant) when the Dataset was made public; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.",
+          "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$",
           "x-jsonld-id": "http://schema.org/datePublished"
         },
         "schema:conditionsOfAccess": {
           "description": "text statement of conditions for use and access; if an online resource documents the restrictions or a URI is used to identify the conditions, recommend using schema:CreativeWork to provide a label (name) and an identifier (URI or URL). ",
           "type": "array",
-          "minItems": 0,
           "items": {
             "anyOf": [
               {
@@ -737,7 +809,7 @@
                 "description": "a reference to a resource defining conditions of Access",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -751,17 +823,16 @@
         "schema:license": {
           "description": "legal statement of conditions for use and access; recommend using schema:CreativeWork to provide a label (name) for the license, and an identifier. Sources of license identifiers: https://opensource.org/licenses/, https://creativecommons.org/about/cclicenses/, https://spdx.org/licenses/, http://cor.esipfed.org/ont/earthcube/swl. If only a string is provided, it should be an identifier for the license, ideally a resolvable URI",
           "type": "array",
-          "minItems": 0,
           "items": {
             "anyOf": [
               {
                 "type": "string"
               },
               {
-                "description": "a reference to a license defintion",
+                "description": "a reference to a license definition",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -804,7 +875,6 @@
         "schema:publishingPrinciples": {
           "description": "FDOF digitalObjectMutability, RDA digitalObjectPolicy, FDOF PersistencyPolicy. Policies related to maintenance, update, expected time to live. If an online resource documents the policies or a URI is used to identify the conditions, recommend using schema:CreativeWork to provide a label (name) and an identifier (URI or URL).",
           "type": "array",
-          "minItems": 0,
           "items": {
             "anyOf": [
               {
@@ -814,7 +884,7 @@
                 "description": "a reference to a publishing principles statement",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -834,31 +904,32 @@
           "x-jsonld-id": "http://schema.org/keywords"
         },
         "schema:creator": {
-          "description": "author or orginator of intellectual content of dataset. Uset the JSON-LD @list construct to preserve author order. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.",
-          "type": "object",
-          "properties": {
-            "@list": {
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
-                    "allOf": [
-                      {
-                        "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
-                      }
-                    ]
-                  },
-                  {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/Person"
-                  },
-                  {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/Organization"
+          "description": "Author or originator of the intellectual content of the dataset: one or more agents, each a Person, an Organization or an @id reference. Either a JSON-LD @list object holding the agents (use it when author order matters, since a plain JSON array is unordered in RDF) or a plain array of agents. A single agent is still written as an array of one. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "@list": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/creatorAgent"
                   }
-                ]
+                }
+              },
+              "required": [
+                "@list"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/creatorAgent"
               }
             }
-          },
+          ],
           "x-jsonld-id": "http://schema.org/creator"
         },
         "schema:contributor": {
@@ -870,7 +941,7 @@
                 "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -894,7 +965,7 @@
               "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
               "allOf": [
                 {
-                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                 }
               ]
             },
@@ -916,7 +987,7 @@
                 "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -1066,6 +1137,25 @@
         }
       ],
       "$defs": {
+        "creatorAgent": {
+          "description": "One creator of the dataset.",
+          "anyOf": [
+            {
+              "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
+                }
+              ]
+            },
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/Person"
+            },
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.profiles.cdifProfile.cdifCore/$defs/Organization"
+            }
+          ]
+        },
         "LinkRole": {
           "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.linkRole"
         },
@@ -1116,7 +1206,7 @@
         "itemIdentifier": "cdif.bbr.metadata.profiles.cdifProfile.cdifCore",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/profiles/cdifProfile/cdifCore/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1160,7 +1250,7 @@
               "type": "string"
             },
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ],
           "x-jsonld-id": "http://schema.org/inDefinedTermSet"
@@ -1169,6 +1259,18 @@
           "type": "string",
           "description": "A representative code for this keyword in the controlled vocabulary. Analogous to skos:Notation",
           "x-jsonld-id": "http://schema.org/termCode"
+        },
+        "schema:about": {
+          "description": "What this term is about, or the part it plays in the record, as EITHER a plain string OR an object reference ({\"@id\": \"<uri>\"}). schema.org lists schema:DefinedTerm in the domain of schema:about. In CDIF records it marks where a keyword came from when that is not the dataset's own description: for example 'DCATtheme' for a keyword taken from dcat:theme, or 'portal level value' for one that describes the source portal and not the dataset.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
+            }
+          ],
+          "x-jsonld-id": "http://schema.org/about"
         }
       },
       "allOf": [
@@ -1204,7 +1306,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.definedTerm",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/definedTerm/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1227,7 +1329,30 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.objectReference",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-11-30"
+      },
+      "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/objectReference/schema.json",
+      "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "cdif.bbr.metadata.cdifDataType.objectReference_1": {
+      "title": "Object Reference",
+      "description": "A reference to a node defined elsewhere, by its @id.",
+      "type": "object",
+      "properties": {
+        "@id": {
+          "type": "string",
+          "description": "resolvable @id of the referenced node"
+        }
+      },
+      "required": [
+        "@id"
+      ],
+      "additionalProperties": false,
+      "x-bblocks-metadata": {
+        "itemIdentifier": "cdif.bbr.metadata.cdifDataType.objectReference",
+        "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
+        "version": "0.1",
+        "dateOfLastChange": "2026-11-30"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/objectReference/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1253,7 +1378,6 @@
         },
         "schema:linkRelationship": {
           "description": "How the target relates to the subject, as a controlled-vocabulary value or a plain string label. Required: a typed link whose relationship is unstated carries no more information than a bare URL, which is what schemaorgProperties/labeledLink is for.",
-          "default": "missing",
           "x-jsonld-id": "http://schema.org/linkRelationship",
           "allOf": [
             {
@@ -1315,7 +1439,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.linkRole",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/linkRole/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1335,7 +1459,7 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1400,7 +1524,7 @@
           "description": "The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.\nAn @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: \"Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided.\" DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an \"intended to be used with non-literal values\" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.\nSo objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.\nIt was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {\"@id\": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {\"@id\": ...}. The register required the one form its own policy argues against.",
           "anyOf": [
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             },
             {
               "type": "string",
@@ -1476,13 +1600,13 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.labeledLink",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/labeledLink/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
     },
     "cdif.bbr.metadata.schemaorgProperties.identifier": {
-      "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+      "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
       "type": "object",
       "properties": {
         "@type": {
@@ -1503,7 +1627,7 @@
               "type": "string"
             },
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ],
           "description": "In this context for the schema:PropertyValue, this field is an identifier for the identifier schema, e.g. DOI, ARK.  Get values from https://registry.identifiers.org/registry/ for interoperability. URI-shape values MUST be serialized as JSON-LD IRI references ({\"@id\":\"...\"}) so they participate in RDF entailment; free-label strings remain valid as strings.",
@@ -1549,7 +1673,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.identifier",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/identifier/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -1561,7 +1685,7 @@
           "description": "reference to a skos concept for the data type",
           "allOf": [
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ]
         },
@@ -1576,13 +1700,13 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTerm/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
     },
     "cdif.bbr.metadata.schemaorgProperties.dataDownload": {
-      "description": "schema to document file-based access to a resoruce via URL, based on schema.org/DataDownload",
+      "description": "schema to document file-based access to a resource via URL, based on schema.org/DataDownload",
       "type": "object",
       "properties": {
         "@id": {
@@ -1731,7 +1855,7 @@
             "description": "uri for specification that this distribution conforms to",
             "allOf": [
               {
-                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
               }
             ]
           }
@@ -1745,7 +1869,7 @@
                 "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
                 "allOf": [
                   {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 ]
               },
@@ -1807,13 +1931,13 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.dataDownload",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/dataDownload/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
     },
     "cdif.bbr.metadata.schemaorgProperties.webAPI": {
-      "title": "Direct data access to a resource via web servcie",
+      "title": "Direct data access to a resource via web service",
       "description": "use schema.org Action to document url or url template and parameters to request data through a web accessible location. At this point, schema is set up for one action-- an HTTP Get that requests data. The url template parameters (in curly brackets '{}') specify query paramters to filter the source data, request particular output formats or other aspects of data.",
       "type": "object",
       "properties": {
@@ -1843,10 +1967,18 @@
         },
         "schema:termsOfService": {
           "description": "Description of access privileges required to use the API, e.g. registration, licensing, payments. Note that access constraints applying to all distributions of the resource should be specified in the access constraints for the resource description as a whole.",
-          "oneOf": [
+          "anyOf": [
             {
               "type": "string",
               "default": "not specified"
+            },
+            {
+              "description": "a reference to a terms-of-service document",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
+                }
+              ]
             },
             {
               "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.webAPI/$defs/Reference"
@@ -1856,9 +1988,17 @@
         },
         "schema:documentation": {
           "description": "a document that provides a machine-actionable description of a service instance. Examples include OpenAPI documents, OGC Capabilities documents. Software designed to utilise a particular service type will typically include functionality to parse such a description document and engage with the service endpoint. If such a document is available for the service instance providing the resource distribution, it should be included in the distribution metadata.",
-          "oneOf": [
+          "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "description": "a reference to the service description document",
+              "allOf": [
+                {
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
+                }
+              ]
             },
             {
               "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.webAPI/$defs/Reference"
@@ -1876,6 +2016,7 @@
         }
       },
       "required": [
+        "@type",
         "schema:serviceType",
         "schema:potentialAction",
         "schema:termsOfService"
@@ -1898,7 +2039,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.webAPI",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/webAPI/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2023,7 +2164,7 @@
                 "type": "string"
               },
               {
-                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
               }
             ]
           },
@@ -2058,7 +2199,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.person",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/person/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2075,22 +2216,18 @@
           ],
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "schema:Organization",
-                  "schema:FundingAgency",
-                  "schema:Consortium",
-                  "schema:Corporation",
-                  "schema:EducationalOrganization",
-                  "schema:FundingScheme",
-                  "schema:GovernmentOrganization",
-                  "schema:NGO",
-                  "schema:Project",
-                  "schema:ResearchOrganization"
-                ]
-              }
+            "type": "string",
+            "enum": [
+              "schema:Organization",
+              "schema:FundingAgency",
+              "schema:Consortium",
+              "schema:Corporation",
+              "schema:EducationalOrganization",
+              "schema:FundingScheme",
+              "schema:GovernmentOrganization",
+              "schema:NGO",
+              "schema:Project",
+              "schema:ResearchOrganization"
             ]
           },
           "contains": {
@@ -2153,7 +2290,7 @@
                 "type": "string"
               },
               {
-                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
               }
             ]
           },
@@ -2193,7 +2330,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.organization",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/organization/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2279,7 +2416,7 @@
               "description": "IRI reference to a Person or Organization defined elsewhere",
               "allOf": [
                 {
-                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                 }
               ]
             },
@@ -2302,7 +2439,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.agentInRole",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/agentInRole/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2331,13 +2468,16 @@
           "minItems": 1
         },
         "schema:identifier": {
-          "description": "identifier for a particular grant",
-          "x-jsonld-id": "http://schema.org/identifier",
-          "allOf": [
+          "description": "identifier for a particular grant: a PropertyValue, or a plain string (a URI or a grant number), as on Dataset, Person and Organization (review IG-1.1-grantIdentifier).",
+          "anyOf": [
             {
               "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.schemaorgProperties.monetaryGrant/$defs/Identifier"
+            },
+            {
+              "type": "string"
             }
-          ]
+          ],
+          "x-jsonld-id": "http://schema.org/identifier"
         },
         "schema:description": {
           "type": "string",
@@ -2355,7 +2495,7 @@
               "description": "a identifier for an agent defined in this metadata, or externally; must be dereferenceable",
               "allOf": [
                 {
-                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                 }
               ]
             },
@@ -2404,7 +2544,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.monetaryGrant",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/monetaryGrant/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2464,7 +2604,7 @@
         "itemIdentifier": "cdif.bbr.metadata.provProperties.generatedBy",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/provProperties/generatedBy/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2479,7 +2619,7 @@
           "description": "a resolvable reference to a representation of the software or instrument used",
           "allOf": [
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ]
         },
@@ -2495,14 +2635,14 @@
         "itemIdentifier": "cdif.bbr.metadata.provProperties.derivedFrom",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/provProperties/derivedFrom/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
     },
     "cdif.bbr.metadata.cdifDataType.cdifCatalogRecord": {
       "type": "object",
-      "description": "see https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object",
+      "description": "A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {\"@id\": \"dcat:CatalogRecord\"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other (review G1). See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object",
       "properties": {
         "@type": {
           "type": "array",
@@ -2514,11 +2654,19 @@
               "schema:Dataset"
             ]
           },
+          "not": {
+            "contains": {
+              "enum": [
+                "dcat:CatalogRecord",
+                "http://www.w3.org/ns/dcat#CatalogRecord"
+              ]
+            }
+          },
           "minItems": 1
         },
         "schema:additionalType": {
           "type": "array",
-          "description": "additional type assertions for the catalog record node. dcat:CatalogRecord is required.",
+          "description": "Additional type assertions for the catalog record node. Must include the IRI reference {\"@id\": \"dcat:CatalogRecord\"}. The string \"dcat:CatalogRecord\" does not count: in JSON-LD a string is a literal, not the dcat:CatalogRecord class, so it would not mark the node as a catalog record. Other types may be added.",
           "items": {
             "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.cdifCatalogRecord/$defs/cdifConceptOrTermOrString"
           },
@@ -2543,12 +2691,17 @@
           "type": "string",
           "description": "identifier for the metadata record"
         },
+        "schema:description": {
+          "type": "string",
+          "description": "Free-text description of the metadata record -- what it is and where it came from, not the resource it describes. Declared so the property the implementation guide documents is type-checked (review IG-1.1-crDescription).",
+          "x-jsonld-id": "http://schema.org/description"
+        },
         "schema:about": {
           "description": "this must be the @id value of the node containing the resource description metadata",
           "x-jsonld-id": "http://schema.org/about",
           "allOf": [
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ]
         },
@@ -2558,12 +2711,12 @@
             "description": "uri for specifications that this metadata record conforms to",
             "allOf": [
               {
-                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
               }
             ]
           },
           "minItems": 1,
-          "description": "uri for specifications that this metadata record conforms to. Minimimally should specify uri for CDIF discovery profile.",
+          "description": "uri for specifications that this metadata record conforms to. Minimally should specify uri for CDIF discovery profile.",
           "x-jsonld-id": "http://purl.org/dc/terms/conformsTo"
         },
         "schema:maintainer": {
@@ -2579,9 +2732,9 @@
           "x-jsonld-id": "http://schema.org/maintainer"
         },
         "schema:sdDatePublished": {
-          "description": "date of most recent update to the metadata content",
+          "description": "ISO 8601 date of the most recent update to the metadata content; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.",
           "type": "string",
-          "format": "date",
+          "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$",
           "x-jsonld-id": "http://schema.org/sdDatePublished"
         },
         "schema:includedInDataCatalog": {
@@ -2662,7 +2815,7 @@
         "itemIdentifier": "cdif.bbr.metadata.cdifDataType.cdifCatalogRecord",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.2",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifCatalogRecord/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -2680,47 +2833,17 @@
           "type": "object",
           "properties": {
             "@context": {
-              "description": "JSON-LD context declaring the skos namespace prefix. May be a single object or an array of strings and objects.",
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "skos": {
-                      "enum": [
-                        "http://www.w3.org/2004/02/skos/core#"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "skos"
+              "description": "JSON-LD context (an object) declaring the skos namespace prefix.",
+              "type": "object",
+              "properties": {
+                "skos": {
+                  "enum": [
+                    "http://www.w3.org/2004/02/skos/core#"
                   ]
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "object"
-                      }
-                    ]
-                  },
-                  "contains": {
-                    "type": "object",
-                    "properties": {
-                      "skos": {
-                        "enum": [
-                          "http://www.w3.org/2004/02/skos/core#"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "skos"
-                    ]
-                  }
                 }
+              },
+              "required": [
+                "skos"
               ]
             },
             "@id": {
@@ -2991,12 +3114,12 @@
               "description": "Concept scheme(s) this concept belongs to.",
               "anyOf": [
                 {
-                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                 },
                 {
                   "type": "array",
                   "items": {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 }
               ],
@@ -3006,12 +3129,12 @@
               "description": "Concept scheme(s) for which this is a top concept.",
               "anyOf": [
                 {
-                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                  "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                 },
                 {
                   "type": "array",
                   "items": {
-                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+                    "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
                   }
                 }
               ],
@@ -3149,7 +3272,7 @@
           "description": "A reference to a SKOS Concept by URI.",
           "allOf": [
             {
-              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+              "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
             }
           ]
         },
@@ -3163,13 +3286,15 @@
             },
             "@language": {
               "type": "string",
-              "description": "BCP 47 language tag (e.g. en, fr, de)."
+              "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+              "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
             }
           },
           "required": [
             "@value",
             "@language"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "x-jsonld-prefixes": {
@@ -3179,7 +3304,7 @@
         "itemIdentifier": "cdif.bbr.metadata.skosProperties.skosConcept",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/skosProperties/skosConcept/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -3377,7 +3502,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.action",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-12-03"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/action/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -3422,7 +3547,7 @@
           "type": "array",
           "description": "identifier(s) for a standard or specification the response conforms to.",
           "items": {
-            "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference"
+            "$ref": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/profiles/DDEProfiles/DDEEvent/schema-oas3.0.json#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference_1"
           },
           "x-jsonld-id": "http://purl.org/dc/terms/conformsTo"
         }
@@ -3436,7 +3561,7 @@
         "itemIdentifier": "cdif.bbr.metadata.schemaorgProperties.actionResult",
         "register": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json",
         "version": "0.1",
-        "dateOfLastChange": "2026-11-19"
+        "dateOfLastChange": "2026-10-09"
       },
       "x-schema-source": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/actionResult/schema.yaml",
       "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
@@ -3545,7 +3670,7 @@
     "itemIdentifier": "dde.bbr.metadata.profiles.DDEProfiles.DDEEvent",
     "register": "https://usgin.github.io/ddeBuildingBlocks/build/register.json",
     "version": "0.1",
-    "dateOfLastChange": "2026-11-20"
+    "dateOfLastChange": "2026-11-17"
   },
   "x-schema-version": "https://json-schema.org/draft/2020-12/schema"
 }
