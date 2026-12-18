@@ -68,9 +68,13 @@ verbatim — `DDEDataset`, `DDEImage`, `DDECollection`, and so on. The constrain
 `dcterms:conformsTo` and types its items as `objectReference`.
 
 Pins compose, because each is a separate `contains` over the same array. A `DDECollection`
-record therefore carries three — `cdif/core/1.1`, `cdif/manifest/1.1` and
+record therefore carries three — `cdif/core/2.0`, `cdif/manifest/2.0` and
 `cdif/dde/1.0/DDECollection` — and dropping any one of them fails validation. Verified that way
-2026-11-15.
+2026-11-15 (against 1.1; the CDIF pins moved to 2.0 on 2026-11-17, commit `7bcd8d4`).
+
+Untracked `conformance.json` drafts sat beside each profile on 2026-12-18 (CDIF
+conformance-declaration 0.2, self-described "DRAFT, generated from schema.yaml; not reviewed").
+Their generator is not in this repo. Do not commit them without the maintainer's review.
 
 **Property blocks declare none.** Until 2026-11-15 `ddeCore` pinned
 `https://w3id.org/cdif/bbr/metadata/DDEproperties/ddeCore` through a `ddeCatalogRecord`
@@ -165,13 +169,13 @@ Two cliffs make older green runs meaningless: a run before **2026-10-09** predat
 Every run ends with a line like:
 
 ```
-SHACL: 0 violation(s), 19 warning(s), 7 info across 17 example(s) [15 local + 24 vendored shape files]
+SHACL: 0 violation(s), 12 warning(s), 7 info across 17 example(s) [15 local + 28 vendored shape files]
 ```
 
 `sh:Violation` fails the run; `sh:Warning` and `sh:Info` are CDIF recommendations, reported but not
 fatal. `--no-shacl` skips the pass; `--refresh-shapes` re-fetches and re-pins the shapes (the URL set
 is derived from `vendor/remote-lock.json` — the `rules.shacl` beside each vendored schema — so
-vendoring a new remote block brings its shapes along; 4 of the 28 blocks have none).
+vendoring a new remote block brings its shapes along; 4 of the 32 blocks have none).
 
 **It needs `rdflib` and `pyshacl`, and this repo has no dependency manifest.** Without them the pass
 prints a notice and is **skipped**, so `17 passed` can be read as a clean bill of health for a layer
@@ -221,7 +225,7 @@ $defs:
     $ref: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifCore/schema.yaml
 ```
 
-Those URLs are **vendored and pinned**: a copy of each lives under `vendor/remote/` (28 schemas — the
+Those URLs are **vendored and pinned**: a copy of each lives under `vendor/remote/` (32 schemas — the
 transitive closure, since CDIF's blocks `$ref` each other) with its SHA-256 in
 `vendor/remote-lock.json`. Resolution reads the vendored copy, so an upstream restructure no longer
 breaks a build silently; it shows up the next time someone runs `--refresh-remote`, as a lock diff.
@@ -235,12 +239,10 @@ Consequences worth knowing before debugging a resolution failure:
   `origin` is CDIF itself (`Cross-Domain-Interoperability-Framework/metadataBuildingBlocks`): the
   `usgin` fork it used to point at was archived and so read-only, and the duplicate `cdif` and
   `upstream` remotes were removed. Use `git -C ../metadataBuildingBlocks fetch origin` — older notes
-  and commit messages in this repo say `cdif/main`, which no longer exists as a ref. It was level
-  with `origin/main` and 4 commits ahead on 2026-10-22. Prefer the vendored copies in this repo,
-  which are what resolution actually uses.
-- **Those 4 commits are the only copy of the current tools.** Snapshot validation, the UTF-8 fix, the
-  `UnresolvedRefs` check and the SHACL pass are unpushed and absent from upstream, so a tool sync run
-  from anywhere else reverts them.
+  and commit messages in this repo say `cdif/main`, which no longer exists as a ref. On 2026-12-18
+  it was checked out on `fix/corediscovery-minimal-example`, **416 commits behind** `origin/main`
+  and 0 ahead (nothing unpushed). Prefer the vendored copies in this repo, which are what
+  resolution actually uses.
 - **NEVER push to CDIF `metadataBuildingBlocks` directly. It is always a pull request.** This holds
   even though the account has ADMIN on that repository and `origin` there points straight at it,
   which together make an accidental `git push origin main` both possible and permanent. Tool changes
@@ -253,15 +255,20 @@ Consequences worth knowing before debugging a resolution failure:
   a separate remote for a pushable fork and push the branch there, leaving `origin` fetch-only. As of
   2026-10-22 no such fork exists: `usgin/metadataBuildingBlocks` is archived, so one has to be
   unarchived or created first.
-- **`tools/resolve_schema.py`, `tools/regenerate_schema_json.py` and `tools/validate_examples.py` are
-  copies, not originals.** The canonical versions live in `../metadataBuildingBlocks/tools/`. Fix
+- **Every file in `tools/` except `augment_register.py` is a copy, not an original** —
+  `resolve_schema.py`, `regenerate_schema_json.py`, `validate_examples.py`, `bb_examples.py` and
+  `bb_locate.py` are all in `sync_resolve_schema.py`'s `TOOLS`. `bb_locate.py` serves the geochem
+  layout and does nothing here; it is synced along anyway. `bb_examples.py` matters: it makes
+  `examples.yaml` the authoritative list of a block's examples, with the `example*.json` glob only a
+  fallback, and `validate_examples.py` imports it at module level. The canonical versions live in `../metadataBuildingBlocks/tools/`. Fix
   them there and run `python tools/sync_resolve_schema.py --apply` **from that repo**; editing them
   locally means the next sync overwrites your fix.
-- **Only sync from an up-to-date canonical clone.** The sync overwrites all three files, so running
+- **Only sync from an up-to-date canonical clone.** The sync overwrites every listed file, so running
   it from a stale clone downgrades them — in September it silently reverted a drift-check flag, and
   in October a sync from the then-343-behind clone would have removed vendoring support entirely.
-  The clone was brought level on 2026-10-22, so a sync is safe again; check `fetch origin` first, and
-  when it is behind, copy the single intended file by hand and say so in the commit message.
+  **As of 2026-12-18 the clone is stale again (416 behind), so a sync from it is unsafe** until it is
+  checked out on an updated `origin/main`. Check `fetch origin` first, and when it is behind, copy the
+  single intended file by hand and say so in the commit message.
 - `sync_resolve_schema.py`'s `TARGETS` also lists `geochemBuildingBlocks`, whose GitHub repo is
   **archived** — tool changes synced there cannot be pushed.
 
@@ -282,12 +289,16 @@ Consequences worth knowing before debugging a resolution failure:
 and commits regenerated `build/` output back. `deploy-viewer.yml` then publishes the custom viewer to
 GitHub Pages on that workflow's success.
 
-## Current state (2026-10-22)
+## Current state (2026-12-18)
 
-Working tree clean. `python tools/validate_examples.py` reports **17 passed, 0 failed** with
-**0 SHACL violations** (19 warnings, 7 info — all advisory), and `--live` agrees. The published
-register reports the same: 0 violations, same 19 warnings and 7 info. Keep it there: run the suite
-before and after any change.
+`python tools/validate_examples.py` reports **17 passed, 0 failed** with **0 SHACL violations**
+(12 warnings, 7 info — all advisory), and `--live` agrees. Keep it there: run the suite before and
+after any change. (The 2026-10-22 baseline was 19 warnings; the published register was not
+re-compared after the move to CDIF 2.0.)
+
+The 12 `resolvedSchema.json` files that show as modified differ only in line endings
+(`git diff --ignore-cr-at-eol` is empty): `core.autocrlf` is `true` and there is no
+`.gitattributes`, so a regenerate makes them look changed. Do not commit them as a content change.
 
 **The register's 12 `build/tests/**/example_1_1.validation_failed.txt` files are expected.**
 `bblocks-postprocess` marks a report failed on *any* SHACL result, advisory ones included, so 12
@@ -312,7 +323,7 @@ shapes are outside their `$ref` closure — that is luck, not design.
 Separately, `DDEDiscovery`'s `schema:propertyID` value `"Wikidata"` is a free label, does **not**
 match the pattern, and must not be converted either.
 
-Aligned with CDIF as of 2026-10-22, pinned in `vendor/remote-lock.json` and `vendor/shapes-lock.json`.
+Aligned with CDIF 2.0 as of 2026-11-17, pinned in `vendor/remote-lock.json` and `vendor/shapes-lock.json`.
 The 2026-10 resolve picked up an upstream refactor of the reference and concept types — every
 block's `$defs` changed name even where constraints did not:
 
@@ -330,8 +341,9 @@ These broke every example at once and will break the next one written from an ol
 - `@context` must declare `schema`, `dcterms`, `dcat`, **and `prov`**, each with an exact const value.
 - `schema:subjectOf.schema:additionalType` takes `[{"@id": "dcat:CatalogRecord"}]` — an object, not
   the bare string.
-- `schema:subjectOf.dcterms:conformsTo` must contain `https://w3id.org/cdif/core/1.1` (no trailing
-  slash). The current DDE pair is that plus `https://w3id.org/cdif/discovery/1.1`.
+- `schema:subjectOf.dcterms:conformsTo` must contain `https://w3id.org/cdif/core/2.0` (no trailing
+  slash). The current DDE pair is that plus `https://w3id.org/cdif/discovery/2.0`, and the profile's
+  own `https://w3id.org/cdif/dde/1.0/{profileName}`.
 - **Labelled links are valid again — do not "fix" them into bare `@id`s.** For about three weeks
   `cdifReference` required `dcat:Relationship` *and* `schema:CreativeWork` in `@type` under an
   `allOf`, which made every labeled link unsatisfiable; upstream removed that mandate on 2026-09-08
