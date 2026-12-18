@@ -64,7 +64,7 @@ DDE discovery metadata for a published research article on global plate tectonic
         "@type": [
             "schema:PropertyValue"
         ],
-        "schema:propertyID": "schema:identifier",
+        "schema:propertyID": {"@id": "schema:identifier"},
         "schema:name": "DOI",
         "schema:value": "10.1016/j.earscirev.2021.103477",
         "schema:url": "https://doi.org/10.1016/j.earscirev.2021.103477"
@@ -222,7 +222,9 @@ DDE discovery metadata for a published research article on global plate tectonic
     "@type": [
       "schema:PropertyValue"
     ],
-    "schema:propertyID": "schema:identifier",
+    "schema:propertyID": {
+      "@id": "schema:identifier"
+    },
     "schema:name": "DOI",
     "schema:value": "10.1016/j.earscirev.2021.103477",
     "schema:url": "https://doi.org/10.1016/j.earscirev.2021.103477"
@@ -377,7 +379,7 @@ DDE discovery metadata for a published research article on global plate tectonic
             schema1:name "Article PDF" ] ;
     schema1:identifier [ a schema1:PropertyValue ;
             schema1:name "DOI" ;
-            schema1:propertyID "schema:identifier" ;
+            schema1:propertyID schema1:identifier ;
             schema1:url "https://doi.org/10.1016/j.earscirev.2021.103477" ;
             schema1:value "10.1016/j.earscirev.2021.103477" ] ;
     schema1:image [ a schema1:ImageObject ;

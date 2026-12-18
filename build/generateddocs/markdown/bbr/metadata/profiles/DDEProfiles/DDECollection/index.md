@@ -71,7 +71,8 @@ DDE discovery metadata for the OneGeology Global Geological Map Collection with 
     },
     "@id": "urn:dde:example-onegeology-collection",
     "@type": [
-        "schema:Dataset"
+        "schema:Dataset",
+        "schema:Collection"
     ],
     "schema:name": "OneGeology Global Geological Map Collection",
     "schema:description": "A curated collection of 1:1M scale geological maps contributed by national geological surveys through the OneGeology initiative. Each member map covers a single country or territory and uses harmonized symbology based on the GeoSciML Portrayal schema.",
@@ -236,7 +237,8 @@ DDE discovery metadata for the OneGeology Global Geological Map Collection with 
   ],
   "@id": "urn:dde:example-onegeology-collection",
   "@type": [
-    "schema:Dataset"
+    "schema:Dataset",
+    "schema:Collection"
   ],
   "schema:name": "OneGeology Global Geological Map Collection",
   "schema:description": "A curated collection of 1:1M scale geological maps contributed by national geological surveys through the OneGeology initiative. Each member map covers a single country or territory and uses harmonized symbology based on the GeoSciML Portrayal schema.",
@@ -380,7 +382,8 @@ DDE discovery metadata for the OneGeology Global Geological Map Collection with 
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix schema1: <http://schema.org/> .
 
-<urn:dde:example-onegeology-collection> a schema1:Dataset ;
+<urn:dde:example-onegeology-collection> a schema1:Collection,
+        schema1:Dataset ;
     schema1:additionalType [ a schema1:DefinedTerm ;
             schema1:inDefinedTermSet "dde:codelist/ResourceTypeCode" ;
             schema1:name "Collection" ;

@@ -64,7 +64,7 @@ DDE discovery metadata for the International Chronostratigraphic Chart (ICS) voc
         "@type": [
             "schema:PropertyValue"
         ],
-        "schema:propertyID": "schema:identifier",
+        "schema:propertyID": {"@id": "schema:identifier"},
         "schema:name": "DOI",
         "schema:value": "10.25504/FAIRsharing.c82b6h",
         "schema:url": "https://doi.org/10.25504/FAIRsharing.c82b6h"
@@ -239,7 +239,9 @@ DDE discovery metadata for the International Chronostratigraphic Chart (ICS) voc
     "@type": [
       "schema:PropertyValue"
     ],
-    "schema:propertyID": "schema:identifier",
+    "schema:propertyID": {
+      "@id": "schema:identifier"
+    },
     "schema:name": "DOI",
     "schema:value": "10.25504/FAIRsharing.c82b6h",
     "schema:url": "https://doi.org/10.25504/FAIRsharing.c82b6h"
@@ -415,7 +417,7 @@ DDE discovery metadata for the International Chronostratigraphic Chart (ICS) voc
             schema1:name "Chronostratigraphic Chart PDF" ] ;
     schema1:identifier [ a schema1:PropertyValue ;
             schema1:name "DOI" ;
-            schema1:propertyID "schema:identifier" ;
+            schema1:propertyID schema1:identifier ;
             schema1:url "https://doi.org/10.25504/FAIRsharing.c82b6h" ;
             schema1:value "10.25504/FAIRsharing.c82b6h" ] ;
     schema1:image [ a schema1:ImageObject ;

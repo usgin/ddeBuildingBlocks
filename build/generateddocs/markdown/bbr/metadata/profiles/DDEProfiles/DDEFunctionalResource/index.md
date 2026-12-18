@@ -167,7 +167,7 @@ DDE discovery metadata for a DDE Geological Time visualization web application w
                 "schema:LinkRole"
             ],
             "schema:linkRelationship": "implementationSoftware",
-            "target": {
+            "schema:target": {
                 "@type": [
                     "schema:EntryPoint"
                 ],
@@ -314,7 +314,7 @@ DDE discovery metadata for a DDE Geological Time visualization web application w
         "schema:LinkRole"
       ],
       "schema:linkRelationship": "implementationSoftware",
-      "target": {
+      "schema:target": {
         "@type": [
           "schema:EntryPoint"
         ],
@@ -370,7 +370,10 @@ DDE discovery metadata for a DDE Geological Time visualization web application w
             schema1:url "https://creativecommons.org/licenses/by/4.0/" ] ;
     schema1:name "DDE Geological Time Visualization Application" ;
     schema1:relatedLink [ a schema1:LinkRole ;
-            schema1:linkRelationship "implementationSoftware" ] ;
+            schema1:linkRelationship "implementationSoftware" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:name "DDE Geological Time Viewer Web Application" ;
+                    schema1:url "https://deep-time.org/geological-time/" ] ] ;
     schema1:subjectOf <urn:uuid:dde-funcres-catalog-record> ;
     schema1:url "https://deep-time.org/geological-time/" .
 

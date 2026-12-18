@@ -2,7 +2,7 @@
   "title": "Validation report for dde.bbr.metadata.DDEproperties.ddeCore - DDE Core metadata properties",
   "bblockName": "DDE Core metadata properties",
   "bblockId": "dde.bbr.metadata.DDEproperties.ddeCore",
-  "result": false,
+  "result": true,
   "items": [
     {
       "source": {
@@ -14,8 +14,8 @@
         "snippetIndex": 1,
         "language": "application/json"
       },
-      "result": false,
-      "hasWarnings": false,
+      "result": true,
+      "hasWarnings": true,
       "sections": [
         {
           "name": "FILES",
@@ -242,24 +242,9 @@
             {
               "op": "shacl-report",
               "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl",
-              "graph": "@prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms false ;\n    sh:result [ a sh:ValidationResult ;\n            sh:focusNode \"https://registry.identifiers.org/registry/doi\" ;\n            sh:resultMessage \"schema:propertyID must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {\\\"@id\\\":\\\"...\\\"}.\" ;\n            sh:resultSeverity sh:Violation ;\n            sh:sourceConstraintComponent sh:OrConstraintComponent ;\n            sh:sourceShape cdifd:PropertyIDUriShouldBeIRIShape ;\n            sh:value \"https://registry.identifiers.org/registry/doi\" ] .\n\n",
+              "graph": "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms true .\n\n",
               "isError": false,
-              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl: 1 violation"
-            },
-            {
-              "op": "shacl-result",
-              "resultSeverity": "http://www.w3.org/ns/shacl#Violation",
-              "focusNode": "https://registry.identifiers.org/registry/doi",
-              "resultPath": null,
-              "sourceConstraintComponent": "http://www.w3.org/ns/shacl#OrConstraintComponent",
-              "sourceShape": "https://cdif.org/validation/0.1/shacl#PropertyIDUriShouldBeIRIShape",
-              "sourceShapeDescription": "cdifd:PropertyIDUriShouldBeIRIShape",
-              "value": "\"https://registry.identifiers.org/registry/doi\"",
-              "resultMessage": "schema:propertyID must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {\"@id\":\"...\"}.",
-              "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl",
-              "isError": true,
-              "severity": "error",
-              "message": "Violation (sh:OrConstraintComponent):\n  Source shape: cdifd:PropertyIDUriShouldBeIRIShape\n  Focus node: https://registry.identifiers.org/registry/doi\n  Value: \"https://registry.identifiers.org/registry/doi\"\n  Message: schema:propertyID must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {\"@id\":\"...\"}."
+              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl: no results"
             },
             {
               "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl",
@@ -335,12 +320,12 @@
                 },
                 "cdifd:PropertyIDUriShouldBeIRIShape": {
                   "nodes": [
-                    "<https://doi.org/23609/53w7klh>/schema1:identifier/schema1:propertyID"
+                    "<https://registry.identifiers.org/registry/doi>"
                   ]
                 }
               },
               "isError": false,
-              "message": "Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl:\n - Shape _:cb79bfa50ec4f98ec2x0: *none*\n - Shape _:cb79bfa50ec4f98ec2x12: *none*\n - Shape _:cb79bfa50ec4f98ec2x14: *none*\n - Shape _:cb79bfa50ec4f98ec2x16: *none*\n - Shape _:cb79bfa50ec4f98ec2x1: *none*\n - Shape _:cb79bfa50ec4f98ec2x28: *none*\n - Shape _:cb79bfa50ec4f98ec2x29: *none*\n - Shape _:cb79bfa50ec4f98ec2x4: *none*\n - Shape _:cb79bfa50ec4f98ec2x5: *none*\n - Shape _:cb79bfa50ec4f98ec2x6: *none*\n - Shape _:cb79bfa50ec4f98ec2x7: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:first: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape: <https://doi.org/23609/53w7klh>/schema1:additionalType,dcat:CatalogRecord\n - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape/sh:property/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape: *none*\n - Shape cdifd:CDIFIdentifierTypeTermShape/sh:property/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierTypeTermShape: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:first: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape: <https://doi.org/23609/53w7klh>/schema1:identifier/schema1:propertyID\n"
+              "message": "Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl:\n - Shape _:cb79bfa50ec4f98ec2x0: *none*\n - Shape _:cb79bfa50ec4f98ec2x12: *none*\n - Shape _:cb79bfa50ec4f98ec2x14: *none*\n - Shape _:cb79bfa50ec4f98ec2x16: *none*\n - Shape _:cb79bfa50ec4f98ec2x1: *none*\n - Shape _:cb79bfa50ec4f98ec2x28: *none*\n - Shape _:cb79bfa50ec4f98ec2x29: *none*\n - Shape _:cb79bfa50ec4f98ec2x4: *none*\n - Shape _:cb79bfa50ec4f98ec2x5: *none*\n - Shape _:cb79bfa50ec4f98ec2x6: *none*\n - Shape _:cb79bfa50ec4f98ec2x7: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:first: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:AdditionalTypeUriShouldBeIRIShape: <https://doi.org/23609/53w7klh>/schema1:additionalType,dcat:CatalogRecord\n - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape/sh:property/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierShape: *none*\n - Shape cdifd:CDIFIdentifierTypeTermShape/sh:property/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFIdentifierTypeTermShape: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:first: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:PropertyIDUriShouldBeIRIShape: <https://registry.identifiers.org/registry/doi>\n"
             },
             {
               "op": "shacl-report",
@@ -1164,10 +1149,10 @@
     }
   ],
   "globalErrors": {},
-  "hasWarnings": false,
+  "hasWarnings": true,
   "counts": {
     "total": 1,
-    "passed": 0,
-    "failed": 1
+    "passed": 1,
+    "failed": 0
   }
 }

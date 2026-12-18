@@ -1,173 +1,24 @@
-Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDEDiscovery - DDE Geoscience Discovery metadata
+Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDESemanticResource - DDE Semantic Resource profile
 === Files ===
-Using exampleArizonaLithostratigraphy.json from examples
+Using exampleDDESemanticResource.json from examples
 JSON-LD context is present - uplifting
-Output JSON-LD example_2_1.jsonld created
-Output Turtle example_2_1.ttl created
+Output JSON-LD example_1_1.jsonld created
+Output Turtle example_1_1.ttl created
 === End Files ===
 
 === JSON Schema ===
-
-** Validation error **
-ValidationError: 'time:inXSDDate' is a required property
-
-Failed validating 'required' in schema[2]['properties']['time:hasBeginning']:
-    {'type': 'object',
-     'properties': {'@type': {'default': ['time:Instant'],
-                              'type': 'array',
-                              'items': {'type': 'string'},
-                              'contains': {'const': 'time:Instant'},
-                              'minItems': 1},
-                    'time:inXSDDate': {'type': 'string',
-                                       'description': 'the date of the '
-                                                      'instant, as an '
-                                                      'xsd:date',
-                                       'pattern': '^-?\\d{4,}-\\d{2}-\\d{2}(Z|[+-]\\d{2}:\\d{2})?$',
-                                       'x-jsonld-id': 'http://www.w3.org/2006/time#inXSDDate'}},
-     'required': ['@type', 'time:inXSDDate']}
-
-On instance['time:hasBeginning']:
-    {'@type': ['time:Instant'],
-     'time:inTimePosition': {'@type': ['time:TimePosition'],
-                             'time:hasTRS': 'https://example.org/trs/ma-before-present',
-                             'time:numericPosition': 1870},
-     'schema:name': 'Early Proterozoic',
-     'schema:identifier': 'http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic'}
+Validation passed
 === End JSON Schema ===
 
 === SHACL ===
-Validation result for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl: no results
-Focus nodes for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl:
- - Shape _:cb98266bab66beff96x0: *none*
- - Shape _:cb98266bab66beff96x8: *none*
- - Shape _:cb98266bab66beff96x9: *none*
- - Shape cdifd:DDECatalogRecordShape: *none*
- - Shape cdifd:DDEDatasetMandatoryShape: *none*
- - Shape cdifd:DDEImageObjectShape: <https://doi.org/23609/53w7klh>/schema1:image,<https://doi.org/23609/53w7klh>/schema1:image
- - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:first: *none*
- - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:rightsProperty/sh:or/rdf:first: *none*
- - Shape cdifd:rightsProperty/sh:or/rdf:rest/rdf:first: *none*
-
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/qualityProperties/qualityMeasure/rules.shacl: no results
-Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/qualityProperties/qualityMeasure/rules.shacl:
- - Shape _:cb15002eb981eec592x0: *none*
- - Shape _:cb15002eb981eec592x1: *none*
- - Shape _:cb15002eb981eec592x2: *none*
- - Shape _:cb15002eb981eec592x3: *none*
- - Shape _:cb15002eb981eec592x5: *none*
- - Shape _:cb15002eb981eec592x6: *none*
- - Shape cdifd:qualityMeasurementNode/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:qualityMeasurementNode/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:qualityMeasurementNode: <https://doi.org/23609/53w7klh>/dqv:hasQualityMeasurement
-
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl: no results
-Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl:
- - Shape _:cbdda60e0f4ba24324x0: *none*
- - Shape _:cbdda60e0f4ba24324x10: *none*
- - Shape _:cbdda60e0f4ba24324x12: *none*
- - Shape _:cbdda60e0f4ba24324x1: *none*
- - Shape _:cbdda60e0f4ba24324x2: *none*
- - Shape _:cbdda60e0f4ba24324x3: *none*
- - Shape _:cbdda60e0f4ba24324x5: *none*
- - Shape _:cbdda60e0f4ba24324x7: *none*
- - Shape _:cbdda60e0f4ba24324x9: *none*
- - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFDefinedTermShape: *none*
-
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl: 1 violation
-
-** Validation error **
-Violation (sh:OrConstraintComponent):
-  Source shape: cdifd:PropertyIDUriShouldBeIRIShape
-  Focus node: https://registry.identifiers.org/registry/doi
-  Value: "https://registry.identifiers.org/registry/doi"
-  Message: schema:propertyID must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {"@id":"..."}.
-Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl:
- - Shape _:cb79bfa50ec4f98ec2x0: *none*
- - Shape _:cb79bfa50ec4f98ec2x12: *none*
- - Shape _:cb79bfa50ec4f98ec2x14: *none*
- - Shape _:cb79bfa50ec4f98ec2x16: *none*
- - Shape _:cb79bfa50ec4f98ec2x1: *none*
- - Shape _:cb79bfa50ec4f98ec2x28: *none*
- - Shape _:cb79bfa50ec4f98ec2x29: *none*
- - Shape _:cb79bfa50ec4f98ec2x4: *none*
- - Shape _:cb79bfa50ec4f98ec2x5: *none*
- - Shape _:cb79bfa50ec4f98ec2x6: *none*
- - Shape _:cb79bfa50ec4f98ec2x7: *none*
- - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:first: *none*
- - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:AdditionalTypeUriShouldBeIRIShape: <https://doi.org/23609/53w7klh>/schema1:additionalType,dcat:CatalogRecord
- - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFIdentifierShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFIdentifierShape: *none*
- - Shape cdifd:CDIFIdentifierTypeTermShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFIdentifierTypeTermShape: *none*
- - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:first: *none*
- - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:PropertyIDUriShouldBeIRIShape: <https://doi.org/23609/53w7klh>/schema1:identifier/schema1:propertyID,<https://doi.org/23609/53w7klh>/schema1:spatialCoverage/schema1:identifier/schema1:propertyID
-
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl: no results
-Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl:
- - Shape _:cbe1526ea59371c7e7x0: *none*
- - Shape cdifd:ConceptShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:ConceptShape: *none*
- - Shape cdifd:conceptBroaderNotSelfShape: *none*
- - Shape cdifd:prefLabelUniqueLangShape: *none*
-
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/temporalExtent/rules.shacl: 3 violations
-
-** Validation error **
-Violation (sh:OrConstraintComponent):
-  Source shape: cdifd:timeIntervalNode/sh:property (path time:hasEnd)
-  Focus node: _:cb4501a94bb7cc1b63x29
-  Result path: time:hasEnd
-  Value: _:cb4501a94bb7cc1b63x32
-  Message: A time interval end must be typed time:Instant and give either a time:inTimePosition that is a time:TimePosition, or a time:inXSDDate (YYYY-MM-DD)
-
-** Validation error **
-Violation (sh:NodeKindConstraintComponent):
-  Source shape: cdifd:timeIntervalNode/sh:property (path time:intervalFinishedBy)
-  Focus node: _:cb4501a94bb7cc1b63x29
-  Result path: time:intervalFinishedBy
-  Value: "http://resource.geosciml.org/classifier/ics/ischart/Holocene"
-  Message: time:intervalFinishedBy must be an @id reference to a named era
-
-** Validation error **
-Violation (sh:NodeKindConstraintComponent):
-  Source shape: cdifd:timeIntervalNode/sh:property (path time:intervalStartedBy)
-  Focus node: _:cb4501a94bb7cc1b63x29
-  Result path: time:intervalStartedBy
-  Value: "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic"
-  Message: time:intervalStartedBy must be an @id reference to a named era
-Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/temporalExtent/rules.shacl:
- - Shape _:cb084fed9bc67a6a34x11: *none*
- - Shape _:cb084fed9bc67a6a34x1: *none*
- - Shape _:cb084fed9bc67a6a34x2: *none*
- - Shape _:cb084fed9bc67a6a34x7: *none*
- - Shape _:cb084fed9bc67a6a34x8: *none*
- - Shape _:cb084fed9bc67a6a34x9: *none*
- - Shape cdifd:calendarInstantShape: *none*
- - Shape cdifd:numericInstantShape: *none*
- - Shape cdifd:temporalCoverageNode: <https://doi.org/23609/53w7klh>,<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3>
- - Shape cdifd:temporalCoverageObjectProperty/sh:or/rdf:first: *none*
- - Shape cdifd:temporalCoverageObjectProperty/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:temporalExtentProperty/sh:or/rdf:first: *none*
- - Shape cdifd:temporalExtentProperty/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:timeInstantNode: <https://doi.org/23609/53w7klh>/schema1:temporalCoverage/time:hasBeginning,<https://doi.org/23609/53w7klh>/schema1:temporalCoverage/time:hasEnd
- - Shape cdifd:timeIntervalNode/sh:or/rdf:first: *none*
- - Shape cdifd:timeIntervalNode/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:timeIntervalNode: <https://doi.org/23609/53w7klh>/schema1:temporalCoverage
- - Shape cdifd:timePositionNode/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:timePositionNode: <https://doi.org/23609/53w7klh>/schema1:temporalCoverage/time:hasBeginning/time:inTimePosition
+Validation result for _sources/profiles/DDEProfiles/DDESemanticResource/rules.shacl: no results
+Focus nodes for _sources/profiles/DDEProfiles/DDESemanticResource/rules.shacl:
+ - Shape cdifd:DDESemanticResourceConformanceShape/sh:property/sh:qualifiedValueShape: *none*
+ - Shape cdifd:DDESemanticResourceConformanceShape: *none*
 
 Validation result for _sources/DDEproperties/ddeCore/rules.shacl: no results
 Focus nodes for _sources/DDEproperties/ddeCore/rules.shacl:
- - Shape cdifd:DDEImageObjectShape: <https://doi.org/23609/53w7klh>/schema1:image,<https://doi.org/23609/53w7klh>/schema1:image
+ - Shape cdifd:DDEImageObjectShape: <urn:dde:example-chronostrat-chart>/schema1:image
  - Shape cdifd:DDERequiredDatasetShape: *none*
 
 Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifCore/rules.shacl: no results
@@ -187,7 +38,7 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape cdifd:CDIFSubjectOfPlacementShape/sh:property/sh:qualifiedValueShape: *none*
  - Shape cdifd:CDIFSubjectOfPlacementShape: *none*
  - Shape cdifd:catalogRecordTypeLiteralShape/sh:property/sh:not: *none*
- - Shape cdifd:catalogRecordTypeLiteralShape: <https://doi.org/23609/53w7klh>,<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3>
+ - Shape cdifd:catalogRecordTypeLiteralShape: <urn:dde:example-chronostrat-chart>,<urn:uuid:dde-semres-catalog-record>
  - Shape cdifd:creatorListMemberProperty/sh:or/rdf:first: *none*
  - Shape cdifd:creatorListMemberProperty/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:creatorValueProperty/sh:or/rdf:first: *none*
@@ -207,11 +58,62 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape cdifd:catalogRecordNotAClassShape/sh:not: *none*
  - Shape cdifd:catalogRecordNotAClassShape: *none*
 
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl:
+ - Shape _:cb79bfa50ec4f98ec2x0: *none*
+ - Shape _:cb79bfa50ec4f98ec2x12: *none*
+ - Shape _:cb79bfa50ec4f98ec2x14: *none*
+ - Shape _:cb79bfa50ec4f98ec2x16: *none*
+ - Shape _:cb79bfa50ec4f98ec2x1: *none*
+ - Shape _:cb79bfa50ec4f98ec2x28: *none*
+ - Shape _:cb79bfa50ec4f98ec2x29: *none*
+ - Shape _:cb79bfa50ec4f98ec2x4: *none*
+ - Shape _:cb79bfa50ec4f98ec2x5: *none*
+ - Shape _:cb79bfa50ec4f98ec2x6: *none*
+ - Shape _:cb79bfa50ec4f98ec2x7: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:first: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape: <urn:dde:example-chronostrat-chart>/schema1:additionalType,<urn:dde:example-chronostrat-chart>/schema1:additionalType,dcat:CatalogRecord
+ - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape: *none*
+ - Shape cdifd:CDIFIdentifierTypeTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierTypeTermShape: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:first: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape: schema1:identifier
+
 Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/organization/rules.shacl: no results
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/organization/rules.shacl:
  - Shape cdifd:CDIFOrganizationShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFOrganizationShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFOrganizationShape: <https://doi.org/23609/53w7klh>/schema1:distribution/schema1:provider,<https://doi.org/23609/53w7klh>/schema1:provider
+ - Shape cdifd:CDIFOrganizationShape: <urn:dde:example-chronostrat-chart>/schema1:creator/rdf:first
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl:
+ - Shape _:cbdda60e0f4ba24324x0: *none*
+ - Shape _:cbdda60e0f4ba24324x10: *none*
+ - Shape _:cbdda60e0f4ba24324x12: *none*
+ - Shape _:cbdda60e0f4ba24324x1: *none*
+ - Shape _:cbdda60e0f4ba24324x2: *none*
+ - Shape _:cbdda60e0f4ba24324x3: *none*
+ - Shape _:cbdda60e0f4ba24324x5: *none*
+ - Shape _:cbdda60e0f4ba24324x7: *none*
+ - Shape _:cbdda60e0f4ba24324x9: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl:
+ - Shape _:cbe1526ea59371c7e7x0: *none*
+ - Shape cdifd:ConceptShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:ConceptShape: *none*
+ - Shape cdifd:conceptBroaderNotSelfShape: *none*
+ - Shape cdifd:prefLabelUniqueLangShape: *none*
 
 Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/person/rules.shacl: no results
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/person/rules.shacl:
@@ -220,11 +122,11 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape _:cb213ae4b22fa70c61x8: *none*
  - Shape cdifd:CDIFContactPointShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFContactPointShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFContactPointShape: <https://doi.org/23609/53w7klh>/schema1:contributor/schema1:contributor/schema1:contactPoint,<https://doi.org/23609/53w7klh>/schema1:creator/rdf:first/schema1:contactPoint,<https://doi.org/23609/53w7klh>/schema1:provider/schema1:contactPoint,<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3>/schema1:maintainer/schema1:contactPoint
+ - Shape cdifd:CDIFContactPointShape: *none*
  - Shape cdifd:CDIFPersonShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFPersonShape/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:CDIFPersonShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:CDIFPersonShape: <https://doi.org/23609/53w7klh>/schema1:contributor/schema1:contributor,<https://doi.org/23609/53w7klh>/schema1:creator/rdf:first,<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3>/schema1:maintainer
+ - Shape cdifd:CDIFPersonShape: *none*
  - Shape cdifd:affiliationProperty/sh:or/rdf:first: *none*
  - Shape cdifd:affiliationProperty/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:contactPointProperty/sh:or/rdf:first: *none*
@@ -290,7 +192,7 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape _:cb3c44f973ddd7a4eax0: *none*
  - Shape cdifd:derivedFromProperty/sh:or/rdf:first: *none*
  - Shape cdifd:derivedFromProperty/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:derivedFromProperty: <https://doi.org/24596/h35wp59y>,<https://doi.org/24596/tehou246>
+ - Shape cdifd:derivedFromProperty: *none*
 
 Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/labeledLink/rules.shacl: no results
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/labeledLink/rules.shacl:
@@ -301,7 +203,7 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape _:cbc02110ce702f2f15x5: *none*
  - Shape cdifd:CDIFLabeledLinkShape: *none*
  - Shape cdifd:CDIFLabeledLinkTypeShape: *none*
- - Shape cdifd:CDIFLabeledLinkUrlValueShape: <https://doi.org/23609/53w7klh>/schema1:license
+ - Shape cdifd:CDIFLabeledLinkUrlValueShape: <urn:dde:example-chronostrat-chart>/schema1:license
  - Shape cdifd:CDIFRelationShape/sh:property/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFRelationShape/sh:property/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFRelationShape: *none*
@@ -335,12 +237,12 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape _:cbfab5c00b41462fbex9: *none*
  - Shape cdifd:CDIFRoleShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFRoleShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFRoleShape: <https://doi.org/23609/53w7klh>/schema1:contributor
+ - Shape cdifd:CDIFRoleShape: *none*
  - Shape cdifd:agentInRoleDefinedTermShape/sh:or/rdf:first: *none*
  - Shape cdifd:agentInRoleDefinedTermShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:agentInRoleDefinedTermShape: <https://doi.org/23609/53w7klh>/schema1:additionalType,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords
+ - Shape cdifd:agentInRoleDefinedTermShape: <urn:dde:example-chronostrat-chart>/schema1:additionalType,<urn:dde:example-chronostrat-chart>/schema1:additionalType,<urn:dde:example-chronostrat-chart>/schema1:keywords,<urn:dde:example-chronostrat-chart>/schema1:keywords
  - Shape cdifd:definedTermValueShape/sh:property/sh:or/rdf:first: *none*
- - Shape cdifd:definedTermValueShape: <https://doi.org/23609/53w7klh>/schema1:additionalType,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords,<https://doi.org/23609/53w7klh>/schema1:keywords
+ - Shape cdifd:definedTermValueShape: <urn:dde:example-chronostrat-chart>/schema1:additionalType,<urn:dde:example-chronostrat-chart>/schema1:additionalType,<urn:dde:example-chronostrat-chart>/schema1:keywords,<urn:dde:example-chronostrat-chart>/schema1:keywords
  - Shape cdifd:roleNameProperty/sh:or/rdf:first: *none*
  - Shape cdifd:roleNameProperty/sh:or/rdf:rest/rdf:first: *none*
 
@@ -353,30 +255,16 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape cdifd:checksumAlgorithmValueProperty/sh:or/rdf:first: *none*
  - Shape cdifd:checksumAlgorithmValueProperty/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:checksumNode: *none*
- - Shape cdifd:dataDownloadConformsToRecommended: <https://doi.org/23609/53w7klh>/schema1:distribution,<https://doi.org/23609/53w7klh>/schema1:distribution
+ - Shape cdifd:dataDownloadConformsToRecommended: <urn:dde:example-chronostrat-chart>/schema1:distribution,<urn:dde:example-chronostrat-chart>/schema1:distribution
  - Shape cdifd:pixelSizeValueShape: *none*
 
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: 2 violations
-
-** Validation error **
-Violation (sh:MinCountConstraintComponent):
-  Source shape: cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)
-  Focus node: _:cb4501a94bb7cc1b63x26
-  Result path: schema1:target
-  Message: A schema:LinkRole must carry a schema:target naming what is linked to.
-
-** Validation error **
-Violation (sh:MinCountConstraintComponent):
-  Source shape: cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)
-  Focus node: _:cb4501a94bb7cc1b63x27
-  Result path: schema1:target
-  Message: A schema:LinkRole must carry a schema:target naming what is linked to.
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: no results
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl:
  - Shape _:cb4061451fcf3b305ax0: *none*
  - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:CDIFEntryPointShape: *none*
- - Shape cdifd:CDIFLinkRoleShape: <https://doi.org/23609/53w7klh>/schema1:relatedLink,<https://doi.org/23609/53w7klh>/schema1:relatedLink
+ - Shape cdifd:CDIFLinkRoleShape: *none*
  - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:first: *none*
  - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:rest/rdf:first: *none*
  - Shape cdifd:linkRoleTargetUrlShape: *none*

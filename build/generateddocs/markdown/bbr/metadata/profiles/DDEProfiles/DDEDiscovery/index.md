@@ -268,7 +268,7 @@ DDE discovery metadata for the China 1:1M Bedrock Lithostratigraphy dataset from
                 "schema:LinkRole"
             ],
             "schema:linkRelationship": "order",
-            "target": {
+            "schema:target": {
                 "@type": [
                     "schema:EntryPoint"
                 ],
@@ -497,7 +497,7 @@ DDE discovery metadata for the China 1:1M Bedrock Lithostratigraphy dataset from
         "schema:LinkRole"
       ],
       "schema:linkRelationship": "order",
-      "target": {
+      "schema:target": {
         "@type": [
           "schema:EntryPoint"
         ],
@@ -570,7 +570,10 @@ DDE discovery metadata for the China 1:1M Bedrock Lithostratigraphy dataset from
     schema1:license "licenceUnrestricted" ;
     schema1:name "CHN CGS EN 1:1M Bedrock Lithostratigraphy" ;
     schema1:relatedLink [ a schema1:LinkRole ;
-            schema1:linkRelationship "order" ] ;
+            schema1:linkRelationship "order" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:name "China geological maps that are available" ;
+                    schema1:url "http://en.cgs.gov.cn/" ] ] ;
     schema1:spatialCoverage [ a schema1:Place ;
             schema1:geo [ a schema1:GeoShape ;
                     schema1:box "18.1609 73.499 53.5585 135.08" ] ] ;
@@ -634,7 +637,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
         "@type": [
             "schema:PropertyValue"
         ],
-        "schema:propertyID": "https://registry.identifiers.org/registry/doi",
+        "schema:propertyID": {"@id": "https://registry.identifiers.org/registry/doi"},
         "schema:value": "doi:23609/53w7klh",
         "schema:url": "https://doi.org/23609/53w7klh"
     },
@@ -866,8 +869,12 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
             "@type": [
                 "time:ProperInterval"
             ],
-            "time:intervalStartedBy": "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic",
-            "time:intervalFinishedBy": "http://resource.geosciml.org/classifier/ics/ischart/Holocene",
+            "time:intervalStartedBy": {
+                "@id": "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic"
+            },
+            "time:intervalFinishedBy": {
+                "@id": "http://resource.geosciml.org/classifier/ics/ischart/Holocene"
+            },
             "time:hasBeginning": {
                 "@type": [
                     "time:Instant"
@@ -886,6 +893,13 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
                 "@type": [
                     "time:Instant"
                 ],
+                "time:inTimePosition": {
+                    "@type": [
+                        "time:TimePosition"
+                    ],
+                    "time:hasTRS": "https://example.org/trs/ma-before-present",
+                    "time:numericPosition": 0
+                },
                 "schema:name": "Holocene",
                 "schema:identifier": "http://resource.geosciml.org/classifier/ics/ischart/Holocene"
             }
@@ -960,7 +974,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
                 "schema:LinkRole"
             ],
             "schema:linkRelationship": "information",
-            "target": {
+            "schema:target": {
                 "@type": [
                     "schema:EntryPoint"
                 ],
@@ -973,7 +987,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
                 "schema:LinkRole"
             ],
             "schema:linkRelationship": "completeMetadata",
-            "target": {
+            "schema:target": {
                 "@type": [
                     "schema:EntryPoint"
                 ],
@@ -1028,7 +1042,9 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
     "@type": [
       "schema:PropertyValue"
     ],
-    "schema:propertyID": "https://registry.identifiers.org/registry/doi",
+    "schema:propertyID": {
+      "@id": "https://registry.identifiers.org/registry/doi"
+    },
     "schema:value": "doi:23609/53w7klh",
     "schema:url": "https://doi.org/23609/53w7klh"
   },
@@ -1260,8 +1276,12 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
       "@type": [
         "time:ProperInterval"
       ],
-      "time:intervalStartedBy": "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic",
-      "time:intervalFinishedBy": "http://resource.geosciml.org/classifier/ics/ischart/Holocene",
+      "time:intervalStartedBy": {
+        "@id": "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic"
+      },
+      "time:intervalFinishedBy": {
+        "@id": "http://resource.geosciml.org/classifier/ics/ischart/Holocene"
+      },
       "time:hasBeginning": {
         "@type": [
           "time:Instant"
@@ -1280,6 +1300,13 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
         "@type": [
           "time:Instant"
         ],
+        "time:inTimePosition": {
+          "@type": [
+            "time:TimePosition"
+          ],
+          "time:hasTRS": "https://example.org/trs/ma-before-present",
+          "time:numericPosition": 0
+        },
         "schema:name": "Holocene",
         "schema:identifier": "http://resource.geosciml.org/classifier/ics/ischart/Holocene"
       }
@@ -1354,7 +1381,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
         "schema:LinkRole"
       ],
       "schema:linkRelationship": "information",
-      "target": {
+      "schema:target": {
         "@type": [
           "schema:EntryPoint"
         ],
@@ -1367,7 +1394,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
         "schema:LinkRole"
       ],
       "schema:linkRelationship": "completeMetadata",
-      "target": {
+      "schema:target": {
         "@type": [
           "schema:EntryPoint"
         ],
@@ -1431,7 +1458,7 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
                     schema1:identifier "https://ror.org/00vcszp55" ;
                     schema1:name "Arizona Geological Survey" ] ] ;
     schema1:identifier [ a schema1:PropertyValue ;
-            schema1:propertyID "https://registry.identifiers.org/registry/doi" ;
+            schema1:propertyID <https://registry.identifiers.org/registry/doi> ;
             schema1:url "https://doi.org/23609/53w7klh" ;
             schema1:value "doi:23609/53w7klh" ] ;
     schema1:image [ a schema1:ImageObject ;
@@ -1484,9 +1511,16 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
             schema1:identifier "https://ror.org/00vcszp55" ;
             schema1:name "Arizona Geological Survey" ] ;
     schema1:relatedLink [ a schema1:LinkRole ;
-            schema1:linkRelationship "completeMetadata" ],
+            schema1:linkRelationship "completeMetadata" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:encodingType "INSPIRE 19115" ;
+                    schema1:name "ISO19115 metadata record" ;
+                    schema1:url "http://repository.stategeothermaldata.org/metadata/record/4e6b8f72f7d6c3856f092c6b850180eb.iso.xml" ] ],
         [ a schema1:LinkRole ;
-            schema1:linkRelationship "information" ] ;
+            schema1:linkRelationship "information" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:name "Geologic Map of Arizona" ;
+                    schema1:url "https://hdl.handle.net/10150/630741" ] ] ;
     schema1:spatialCoverage [ a schema1:Place ;
             schema1:geo [ a schema1:GeoShape ;
                     schema1:box "31.332177 -114.81651 37.00426 -109.045223" ] ;
@@ -1504,9 +1538,12 @@ DDE discovery metadata for the Arizona 1:1M Lithostratigraphy dataset from the A
                             time:numericPosition 1870 ] ] ;
             time:hasEnd [ a time:Instant ;
                     schema1:identifier "http://resource.geosciml.org/classifier/ics/ischart/Holocene" ;
-                    schema1:name "Holocene" ] ;
-            time:intervalFinishedBy "http://resource.geosciml.org/classifier/ics/ischart/Holocene" ;
-            time:intervalStartedBy "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic" ] ;
+                    schema1:name "Holocene" ;
+                    time:inTimePosition [ a time:TimePosition ;
+                            time:hasTRS "https://example.org/trs/ma-before-present" ;
+                            time:numericPosition 0 ] ] ;
+            time:intervalFinishedBy <http://resource.geosciml.org/classifier/ics/ischart/Holocene> ;
+            time:intervalStartedBy <http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic> ] ;
     schema1:url "https://hdl.handle.net/10150/630741" ;
     schema1:version "4" ;
     dqv:hasQualityMeasurement [ a dqv:QualityMeasurement ;

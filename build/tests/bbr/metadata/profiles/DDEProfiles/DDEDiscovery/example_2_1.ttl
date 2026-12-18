@@ -47,7 +47,7 @@
                     schema1:identifier "https://ror.org/00vcszp55" ;
                     schema1:name "Arizona Geological Survey" ] ] ;
     schema1:identifier [ a schema1:PropertyValue ;
-            schema1:propertyID "https://registry.identifiers.org/registry/doi" ;
+            schema1:propertyID <https://registry.identifiers.org/registry/doi> ;
             schema1:url "https://doi.org/23609/53w7klh" ;
             schema1:value "doi:23609/53w7klh" ] ;
     schema1:image [ a schema1:ImageObject ;
@@ -100,9 +100,16 @@
             schema1:identifier "https://ror.org/00vcszp55" ;
             schema1:name "Arizona Geological Survey" ] ;
     schema1:relatedLink [ a schema1:LinkRole ;
-            schema1:linkRelationship "completeMetadata" ],
+            schema1:linkRelationship "completeMetadata" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:encodingType "INSPIRE 19115" ;
+                    schema1:name "ISO19115 metadata record" ;
+                    schema1:url "http://repository.stategeothermaldata.org/metadata/record/4e6b8f72f7d6c3856f092c6b850180eb.iso.xml" ] ],
         [ a schema1:LinkRole ;
-            schema1:linkRelationship "information" ] ;
+            schema1:linkRelationship "information" ;
+            schema1:target [ a schema1:EntryPoint ;
+                    schema1:name "Geologic Map of Arizona" ;
+                    schema1:url "https://hdl.handle.net/10150/630741" ] ] ;
     schema1:spatialCoverage [ a schema1:Place ;
             schema1:geo [ a schema1:GeoShape ;
                     schema1:box "31.332177 -114.81651 37.00426 -109.045223" ] ;
@@ -120,9 +127,12 @@
                             time:numericPosition 1870 ] ] ;
             time:hasEnd [ a time:Instant ;
                     schema1:identifier "http://resource.geosciml.org/classifier/ics/ischart/Holocene" ;
-                    schema1:name "Holocene" ] ;
-            time:intervalFinishedBy "http://resource.geosciml.org/classifier/ics/ischart/Holocene" ;
-            time:intervalStartedBy "http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic" ] ;
+                    schema1:name "Holocene" ;
+                    time:inTimePosition [ a time:TimePosition ;
+                            time:hasTRS "https://example.org/trs/ma-before-present" ;
+                            time:numericPosition 0 ] ] ;
+            time:intervalFinishedBy <http://resource.geosciml.org/classifier/ics/ischart/Holocene> ;
+            time:intervalStartedBy <http://resource.geosciml.org/classifier/ics/ischart/Paleoproterozoic> ] ;
     schema1:url "https://hdl.handle.net/10150/630741" ;
     schema1:version "4" ;
     dqv:hasQualityMeasurement [ a dqv:QualityMeasurement ;

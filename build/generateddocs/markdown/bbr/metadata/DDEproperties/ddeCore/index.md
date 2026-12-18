@@ -46,7 +46,7 @@ Shows a DDE geoscience metadata record with all DDE core fields: resource type, 
         "@type": [
             "schema:PropertyValue"
         ],
-        "schema:propertyID": "https://registry.identifiers.org/registry/doi",
+        "schema:propertyID": {"@id": "https://registry.identifiers.org/registry/doi"},
         "schema:value": "doi:23609/53w7klh",
         "schema:url": "https://doi.org/23609/53w7klh"
     },
@@ -176,7 +176,9 @@ Shows a DDE geoscience metadata record with all DDE core fields: resource type, 
     "@type": [
       "schema:PropertyValue"
     ],
-    "schema:propertyID": "https://registry.identifiers.org/registry/doi",
+    "schema:propertyID": {
+      "@id": "https://registry.identifiers.org/registry/doi"
+    },
     "schema:value": "doi:23609/53w7klh",
     "schema:url": "https://doi.org/23609/53w7klh"
   },
@@ -288,7 +290,7 @@ Shows a DDE geoscience metadata record with all DDE core fields: resource type, 
             schema1:termCode "dataset" ] ;
     schema1:dateModified "2016-04-14" ;
     schema1:identifier [ a schema1:PropertyValue ;
-            schema1:propertyID "https://registry.identifiers.org/registry/doi" ;
+            schema1:propertyID <https://registry.identifiers.org/registry/doi> ;
             schema1:url "https://doi.org/23609/53w7klh" ;
             schema1:value "doi:23609/53w7klh" ] ;
     schema1:image [ a schema1:ImageObject ;
@@ -445,7 +447,7 @@ x-bblocks-metadata:
   itemIdentifier: dde.bbr.metadata.DDEproperties.ddeCore
   register: https://usgin.github.io/ddeBuildingBlocks/build/register.json
   version: '0.1'
-  dateOfLastChange: '2026-11-17'
+  dateOfLastChange: '2026-12-18'
 
 ```
 

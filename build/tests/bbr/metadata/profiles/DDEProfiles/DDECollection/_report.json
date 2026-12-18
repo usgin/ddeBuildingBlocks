@@ -2,7 +2,7 @@
   "title": "Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDECollection - DDE Collection profile",
   "bblockName": "DDE Collection profile",
   "bblockId": "dde.bbr.metadata.profiles.DDEProfiles.DDECollection",
-  "result": false,
+  "result": true,
   "items": [
     {
       "source": {
@@ -14,8 +14,8 @@
         "snippetIndex": 1,
         "language": "application/json"
       },
-      "result": false,
-      "hasWarnings": false,
+      "result": true,
+      "hasWarnings": true,
       "sections": [
         {
           "name": "FILES",
@@ -40,7 +40,7 @@
               "op": "ttl-create",
               "empty": false,
               "filename": "example_1_1.ttl",
-              "size": 69,
+              "size": 70,
               "isError": false,
               "message": "Output Turtle example_1_1.ttl created"
             }
@@ -52,11 +52,9 @@
           "entries": [
             {
               "op": "validation",
-              "result": false,
-              "exception": "ValidationError",
-              "errorMessage": "['schema:Dataset'] does not contain items matching the given schema",
-              "isError": true,
-              "message": "ValidationError: ['schema:Dataset'] does not contain items matching the given schema\n\nFailed validating 'contains' in schema['allOf'][2]['then']['properties']['@type']:\n    {'type': 'array', 'contains': {'const': 'schema:Collection'}}\n\nOn instance['@type']:\n    ['schema:Dataset']"
+              "result": true,
+              "isError": false,
+              "message": "Validation passed"
             }
           ]
         },
@@ -90,24 +88,9 @@
             {
               "op": "shacl-report",
               "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifManifest/rules.shacl",
-              "graph": "@prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .\n@prefix schema1: <http://schema.org/> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms false ;\n    sh:result [ a sh:ValidationResult ;\n            sh:focusNode <urn:dde:example-onegeology-collection> ;\n            sh:resultMessage \"A dataset declaring CDIF archive distribution conformance should have at least one schema:distribution.\" ;\n            sh:resultPath schema1:distribution ;\n            sh:resultSeverity sh:Warning ;\n            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;\n            sh:sourceShape [ sh:message \"A dataset declaring CDIF archive distribution conformance should have at least one schema:distribution.\" ;\n                    sh:minCount 1 ;\n                    sh:path schema1:distribution ;\n                    sh:severity sh:Warning ] ],\n        [ a sh:ValidationResult ;\n            sh:focusNode <urn:dde:example-onegeology-collection> ;\n            sh:resultMessage \"A dataset or part with schema:hasPart must also be typed schema:Collection.\" ;\n            sh:resultSeverity sh:Violation ;\n            sh:sourceConstraintComponent sh:ClassConstraintComponent ;\n            sh:sourceShape cdifd:CDIFCollectionTypeShape ;\n            sh:value <urn:dde:example-onegeology-collection> ] .\n\n",
+              "graph": "@prefix schema1: <http://schema.org/> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms false ;\n    sh:result [ a sh:ValidationResult ;\n            sh:focusNode <urn:dde:example-onegeology-collection> ;\n            sh:resultMessage \"A dataset declaring CDIF archive distribution conformance should have at least one schema:distribution.\" ;\n            sh:resultPath schema1:distribution ;\n            sh:resultSeverity sh:Warning ;\n            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;\n            sh:sourceShape [ sh:message \"A dataset declaring CDIF archive distribution conformance should have at least one schema:distribution.\" ;\n                    sh:minCount 1 ;\n                    sh:path schema1:distribution ;\n                    sh:severity sh:Warning ] ] .\n\n",
               "isError": false,
-              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifManifest/rules.shacl: 1 violation, 1 warning"
-            },
-            {
-              "op": "shacl-result",
-              "resultSeverity": "http://www.w3.org/ns/shacl#Violation",
-              "focusNode": "urn:dde:example-onegeology-collection",
-              "resultPath": null,
-              "sourceConstraintComponent": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
-              "sourceShape": "https://cdif.org/validation/0.1/shacl#CDIFCollectionTypeShape",
-              "sourceShapeDescription": "cdifd:CDIFCollectionTypeShape",
-              "value": "<urn:dde:example-onegeology-collection>",
-              "resultMessage": "A dataset or part with schema:hasPart must also be typed schema:Collection.",
-              "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifManifest/rules.shacl",
-              "isError": true,
-              "severity": "error",
-              "message": "Violation (sh:ClassConstraintComponent):\n  Source shape: cdifd:CDIFCollectionTypeShape\n  Focus node: <urn:dde:example-onegeology-collection>\n  Value: <urn:dde:example-onegeology-collection>\n  Message: A dataset or part with schema:hasPart must also be typed schema:Collection."
+              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifManifest/rules.shacl: 1 warning"
             },
             {
               "op": "shacl-result",
@@ -1439,10 +1422,10 @@
     }
   ],
   "globalErrors": {},
-  "hasWarnings": false,
+  "hasWarnings": true,
   "counts": {
     "total": 1,
-    "passed": 0,
-    "failed": 1
+    "passed": 1,
+    "failed": 0
   }
 }

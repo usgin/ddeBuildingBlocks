@@ -137,15 +137,19 @@ terms of service, and capability document reference.
             "schema:name": "Service preview showing geological map tiles"
         }
     ],
-    "schema:serviceType": {
-        "@type": [
-            "schema:DefinedTerm"
-        ],
-        "schema:inDefinedTermSet": "dde:codelist/ServiceTypeCode",
-        "schema:termCode": "DataService>MapView",
-        "schema:name": "Map View Data Service"
-    },
-    "schema:termsOfService": "Open access, no authentication required. Rate limit: 1000 requests/hour.",
+    "schema:serviceType": [
+        {
+            "@type": [
+                "schema:DefinedTerm"
+            ],
+            "schema:inDefinedTermSet": "dde:codelist/ServiceTypeCode",
+            "schema:termCode": "DataService>MapView",
+            "schema:name": "Map View Data Service"
+        }
+    ],
+    "schema:termsOfService": [
+        "Open access, no authentication required. Rate limit: 1000 requests/hour."
+    ],
     "schema:documentation": "https://example.org/services/dde-geomap/wms?service=WMS&request=GetCapabilities",
     "schema:potentialAction": [
         {
@@ -280,15 +284,19 @@ terms of service, and capability document reference.
       "schema:name": "Service preview showing geological map tiles"
     }
   ],
-  "schema:serviceType": {
-    "@type": [
-      "schema:DefinedTerm"
-    ],
-    "schema:inDefinedTermSet": "dde:codelist/ServiceTypeCode",
-    "schema:termCode": "DataService>MapView",
-    "schema:name": "Map View Data Service"
-  },
-  "schema:termsOfService": "Open access, no authentication required. Rate limit: 1000 requests/hour.",
+  "schema:serviceType": [
+    {
+      "@type": [
+        "schema:DefinedTerm"
+      ],
+      "schema:inDefinedTermSet": "dde:codelist/ServiceTypeCode",
+      "schema:termCode": "DataService>MapView",
+      "schema:name": "Map View Data Service"
+    }
+  ],
+  "schema:termsOfService": [
+    "Open access, no authentication required. Rate limit: 1000 requests/hour."
+  ],
   "schema:documentation": "https://example.org/services/dde-geomap/wms?service=WMS&request=GetCapabilities",
   "schema:potentialAction": [
     {
@@ -459,55 +467,60 @@ allOf:
       description: Must include schema:WebAPI since the resource itself is a service.
     schema:serviceType:
       description: DDE service type classification from the ServiceTypeCode codelist.
-      type: object
-      properties:
-        '@type':
-          contains:
-            const: schema:DefinedTerm
-        schema:inDefinedTermSet:
-          const: dde:codelist/ServiceTypeCode
-        schema:termCode:
-          type: string
-          enum:
-          - DataService>DataAccess
-          - DataService>DataWorkflow
-          - DataService>DataProcessing
-          - DataService>MapView
-          - DataService>Other
-          - DDE_GeoscienceKnowledgeDirectory
-          - DDE_GeoscienceKnowledgeContent
-          - DDE_KnowledgeReasoning
-          - DDE_DeepShovel
-          - DDE_Scholar
-          - DDE_OtherKnowledge
-          - DDE_PlatformCatalogue
-          - DDE_PlatformRegistry
-          - DDE_PlatformModel
-          - DDE_PlatformCloudComputing
-          - DDE_PlatformAnnotation
-          - DDE_API_Information
-          - DDE_EarthExplorer
-          - DDE_Platform>DataEvaluation
-          - DDE_Platform>DataIdentifier
-          - DDE_Platform>Other
-          - Theme>MineralResourceAssessment
-          - Theme>GeologicMapping
-          - Theme>GeologicalTime
-          - Theme>GeologicalOccurrence
-          - Theme>Dinosaur
-          - Theme>GeographicName
-          - Theme>GeomorphologyMapping
-          - Theme>GeoscienceStandard
-          - Theme>Other
-          - VocabularyService
-          - RegistryService
-          - DiscoveryService
-          - ViewService
-          - OtherService
-      required:
-      - '@type'
-      - schema:inDefinedTermSet
-      - schema:termCode
+        An array, as CDIF's webAPI requires since 2026-12; at least one item must
+        be a ServiceTypeCode term.
+      type: array
+      contains:
+        type: object
+        properties:
+          '@type':
+            contains:
+              const: schema:DefinedTerm
+          schema:inDefinedTermSet:
+            const: dde:codelist/ServiceTypeCode
+          schema:termCode:
+            type: string
+            enum:
+            - DataService>DataAccess
+            - DataService>DataWorkflow
+            - DataService>DataProcessing
+            - DataService>MapView
+            - DataService>Other
+            - DDE_GeoscienceKnowledgeDirectory
+            - DDE_GeoscienceKnowledgeContent
+            - DDE_KnowledgeReasoning
+            - DDE_DeepShovel
+            - DDE_Scholar
+            - DDE_OtherKnowledge
+            - DDE_PlatformCatalogue
+            - DDE_PlatformRegistry
+            - DDE_PlatformModel
+            - DDE_PlatformCloudComputing
+            - DDE_PlatformAnnotation
+            - DDE_API_Information
+            - DDE_EarthExplorer
+            - DDE_Platform>DataEvaluation
+            - DDE_Platform>DataIdentifier
+            - DDE_Platform>Other
+            - Theme>MineralResourceAssessment
+            - Theme>GeologicMapping
+            - Theme>GeologicalTime
+            - Theme>GeologicalOccurrence
+            - Theme>Dinosaur
+            - Theme>GeographicName
+            - Theme>GeomorphologyMapping
+            - Theme>GeoscienceStandard
+            - Theme>Other
+            - VocabularyService
+            - RegistryService
+            - DiscoveryService
+            - ViewService
+            - OtherService
+        required:
+        - '@type'
+        - schema:inDefinedTermSet
+        - schema:termCode
+      minContains: 1
     schema:dataset:
       type: array
       description: Datasets operated on by the service (DDE operatedDataset).

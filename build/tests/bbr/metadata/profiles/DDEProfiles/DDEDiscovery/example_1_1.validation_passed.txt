@@ -7,133 +7,17 @@ Output Turtle example_1_1.ttl created
 === End Files ===
 
 === JSON Schema ===
-
-** Validation error **
-ValidationError: 'schema:target' is a required property
-
-Failed validating 'required' in schema['allOf'][0]['allOf'][0]['properties']['schema:relatedLink']['items']:
-    {'$schema': 'https://json-schema.org/draft/2020-12/schema',
-     'description': 'A typed link, implemented as a schema.org LinkRole: '
-                    'schema:linkRelationship names how the target relates '
-                    'to the subject, and schema:target carries the '
-                    'EntryPoint actually being linked to.\n'
-                    'This is the right shape when the relationship itself '
-                    'is the point -- "this is the canonical version of", '
-                    '"this is the download endpoint for". Where the value '
-                    'is simply a work at a URL, such as a license or a '
-                    'terms-of-service document, use '
-                    'schemaorgProperties/labeledLink instead: a licence is '
-                    'a work, not a role, and wrapping it in a Role forces '
-                    'every consumer through an indirection to reach the '
-                    'thing itself.\n'
-                    'Defined here as a block rather than inline in a '
-                    'profile so that more than one consumer can reuse it.',
-     'type': 'object',
-     'properties': {'@type': {'default': ['schema:LinkRole'],
-                              'type': 'array',
-                              'items': {'type': 'string'},
-                              'contains': {'const': 'schema:LinkRole'},
-                              'minItems': 1},
-                    'schema:linkRelationship': {'description': 'How the '
-                                                               'target '
-                                                               'relates to '
-                                                               'the '
-                                                               'subject, '
-                                                               'as a '
-                                                               'controlled-vocabulary '
-                                                               'value or a '
-                                                               'plain '
-                                                               'string '
-                                                               'label. '
-                                                               'Required: '
-                                                               'a typed '
-                                                               'link whose '
-                                                               'relationship '
-                                                               'is '
-                                                               'unstated '
-                                                               'carries no '
-                                                               'more '
-                                                               'information '
-                                                               'than a '
-                                                               'bare URL, '
-                                                               'which is '
-                                                               'what '
-                                                               'schemaorgProperties/labeledLink '
-                                                               'is for.',
-                                                '$ref': '#/$defs/cdifConceptOrTermOrString',
-                                                'x-jsonld-id': 'http://schema.org/linkRelationship'},
-                    'schema:target': {'type': 'object',
-                                      'description': 'The entry point '
-                                                     'being linked to. It '
-                                                     'gives a schema:url, '
-                                                     'a schema:name, or '
-                                                     'both: a target that '
-                                                     'is known only by a '
-                                                     'description, such as '
-                                                     'a cited work with no '
-                                                     'web address, carries '
-                                                     'the name alone. '
-                                                     'Deliberately not '
-                                                     'sealed: real targets '
-                                                     'also carry '
-                                                     'schema:httpMethod, '
-                                                     'schema:urlTemplate, '
-                                                     'schema:contentType '
-                                                     'and domain-specific '
-                                                     'properties, and '
-                                                     'JSON-LD is '
-                                                     'open-world.',
-                                      'properties': {'@type': {'default': ['schema:EntryPoint'],
-                                                               'type': 'array',
-                                                               'items': {'type': 'string'},
-                                                               'contains': {'const': 'schema:EntryPoint'},
-                                                               'minItems': 1},
-                                                     'schema:name': {'type': 'string',
-                                                                     'minLength': 1,
-                                                                     'x-jsonld-id': 'http://schema.org/name'},
-                                                     'schema:url': {'type': 'string',
-                                                                    'format': 'uri',
-                                                                    'pattern': '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$',
-                                                                    'x-jsonld-id': 'http://schema.org/url'},
-                                                     'schema:encodingFormat': {'type': 'array',
-                                                                               'items': {'type': 'string'},
-                                                                               'description': 'registered '
-                                                                                              'MIME '
-                                                                                              'types '
-                                                                                              'are '
-                                                                                              'expected; '
-                                                                                              'an '
-                                                                                              'array '
-                                                                                              'of '
-                                                                                              'strings',
-                                                                               'x-jsonld-id': 'http://schema.org/encodingFormat'}},
-                                      'required': ['@type'],
-                                      'anyOf': [{'required': ['schema:url']},
-                                                {'required': ['schema:name']}],
-                                      'x-jsonld-id': 'http://schema.org/target'}},
-     'required': ['@type', 'schema:linkRelationship', 'schema:target'],
-     '$defs': {'cdifConceptOrTermOrString': {'$ref': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml'}},
-     'x-jsonld-prefixes': {'schema': 'http://schema.org/',
-                           'skos': 'http://www.w3.org/2004/02/skos/core#'},
-     'x-bblocks-metadata': {'itemIdentifier': 'cdif.bbr.metadata.schemaorgProperties.linkRole',
-                            'register': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json',
-                            'version': '0.1',
-                            'dateOfLastChange': '2026-12-16'}}
-
-On instance['schema:relatedLink'][0]:
-    {'@type': ['schema:LinkRole'],
-     'schema:linkRelationship': 'order',
-     'target': {'@type': ['schema:EntryPoint'],
-                'schema:name': 'China geological maps that are available',
-                'schema:url': 'http://en.cgs.gov.cn/'}}
+Validation passed
 === End JSON Schema ===
 
 === SHACL ===
 Validation result for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl: no results
 Focus nodes for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl:
- - Shape _:cb98266bab66beff96x0: *none*
- - Shape _:cb98266bab66beff96x8: *none*
- - Shape _:cb98266bab66beff96x9: *none*
+ - Shape _:cbb5c9bd04499fc314x0: *none*
+ - Shape _:cbb5c9bd04499fc314x10: *none*
+ - Shape _:cbb5c9bd04499fc314x11: *none*
+ - Shape _:cbb5c9bd04499fc314x4: *none*
+ - Shape _:cbb5c9bd04499fc314x8: *none*
  - Shape cdifd:DDECatalogRecordShape: *none*
  - Shape cdifd:DDEDatasetMandatoryShape: *none*
  - Shape cdifd:DDEImageObjectShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image
@@ -418,7 +302,7 @@ Validation result for https://cross-domain-interoperability-framework.github.io/
 ** Validation warning **
 Warning (sh:MinCountConstraintComponent):
   Source shape: cdifd:dataDownloadConformsToRecommended/sh:property (path dcterms:conformsTo)
-  Focus node: _:cb634801ea4dae4f30x3
+  Focus node: _:cb786307af19e0baf5x3
   Result path: dcterms:conformsTo
   Message: Recommended: include dcterms:conformsTo to identify the standard or specification this distribution conforms to.
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/dataDownload/rules.shacl:
@@ -432,19 +316,12 @@ Focus nodes for https://cross-domain-interoperability-framework.github.io/metada
  - Shape cdifd:dataDownloadConformsToRecommended: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:distribution
  - Shape cdifd:pixelSizeValueShape: *none*
 
-Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: 1 violation
-
-** Validation error **
-Violation (sh:MinCountConstraintComponent):
-  Source shape: cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)
-  Focus node: _:cb634801ea4dae4f30x11
-  Result path: schema1:target
-  Message: A schema:LinkRole must carry a schema:target naming what is linked to.
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: no results
 Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl:
  - Shape _:cb4061451fcf3b305ax0: *none*
  - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:first: *none*
  - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:rest/rdf:first: *none*
- - Shape cdifd:CDIFEntryPointShape: *none*
+ - Shape cdifd:CDIFEntryPointShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:relatedLink/schema1:target
  - Shape cdifd:CDIFLinkRoleShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:relatedLink
  - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:first: *none*
  - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:rest/rdf:first: *none*

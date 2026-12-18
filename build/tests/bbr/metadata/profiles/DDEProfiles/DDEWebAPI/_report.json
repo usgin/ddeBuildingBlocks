@@ -2,7 +2,7 @@
   "title": "Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDEWebAPI - DDE WebAPI profile",
   "bblockName": "DDE WebAPI profile",
   "bblockId": "dde.bbr.metadata.profiles.DDEProfiles.DDEWebAPI",
-  "result": false,
+  "result": true,
   "items": [
     {
       "source": {
@@ -14,8 +14,8 @@
         "snippetIndex": 1,
         "language": "application/json"
       },
-      "result": false,
-      "hasWarnings": false,
+      "result": true,
+      "hasWarnings": true,
       "sections": [
         {
           "name": "FILES",
@@ -52,11 +52,9 @@
           "entries": [
             {
               "op": "validation",
-              "result": false,
-              "exception": "ValidationError",
-              "errorMessage": "'Open access, no authentication required. Rate limit: 1000 requests/hour.' is not of type 'array'",
-              "isError": true,
-              "message": "ValidationError: 'Open access, no authentication required. Rate limit: 1000 requests/hour.' is not of type 'array'\n\nFailed validating 'type' in schema['allOf'][2]['properties']['schema:termsOfService']:\n    {'description': 'Description of access privileges required to use the '\n                    'API, e.g. registration, licensing, payments. Note '\n                    'that access constraints applying to all distributions '\n                    'of the resource should be specified in the access '\n                    'constraints for the resource description as a whole.',\n     'type': 'array',\n     'items': {'anyOf': [{'type': 'string', 'default': 'not specified'},\n                         {'description': 'a reference to a '\n                                         'terms-of-service document',\n                          '$ref': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/objectReference/schema.yaml'},\n                         {'$ref': '#/$defs/Reference'}]},\n     'minItems': 1,\n     'x-jsonld-id': 'http://schema.org/termsOfService'}\n\nOn instance['schema:termsOfService']:\n    ('Open access, no authentication required. Rate limit: 1000 '\n     'requests/hour.')"
+              "result": true,
+              "isError": false,
+              "message": "Validation passed"
             }
           ]
         },
@@ -1164,10 +1162,10 @@
     }
   ],
   "globalErrors": {},
-  "hasWarnings": false,
+  "hasWarnings": true,
   "counts": {
     "total": 1,
-    "passed": 0,
-    "failed": 1
+    "passed": 1,
+    "failed": 0
   }
 }

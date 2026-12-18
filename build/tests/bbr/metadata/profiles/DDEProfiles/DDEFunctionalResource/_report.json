@@ -2,7 +2,7 @@
   "title": "Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDEFunctionalResource - DDE Functional Resource profile",
   "bblockName": "DDE Functional Resource profile",
   "bblockId": "dde.bbr.metadata.profiles.DDEProfiles.DDEFunctionalResource",
-  "result": false,
+  "result": true,
   "items": [
     {
       "source": {
@@ -14,7 +14,7 @@
         "snippetIndex": 1,
         "language": "application/json"
       },
-      "result": false,
+      "result": true,
       "hasWarnings": false,
       "sections": [
         {
@@ -40,7 +40,7 @@
               "op": "ttl-create",
               "empty": false,
               "filename": "example_1_1.ttl",
-              "size": 57,
+              "size": 61,
               "isError": false,
               "message": "Output Turtle example_1_1.ttl created"
             }
@@ -52,11 +52,9 @@
           "entries": [
             {
               "op": "validation",
-              "result": false,
-              "exception": "ValidationError",
-              "errorMessage": "'schema:target' is a required property",
-              "isError": true,
-              "message": "ValidationError: 'schema:target' is a required property\n\nFailed validating 'required' in schema['allOf'][0]['allOf'][0]['properties']['schema:relatedLink']['items']:\n    {'$schema': 'https://json-schema.org/draft/2020-12/schema',\n     'description': 'A typed link, implemented as a schema.org LinkRole: '\n                    'schema:linkRelationship names how the target relates '\n                    'to the subject, and schema:target carries the '\n                    'EntryPoint actually being linked to.\\n'\n                    'This is the right shape when the relationship itself '\n                    'is the point -- \"this is the canonical version of\", '\n                    '\"this is the download endpoint for\". Where the value '\n                    'is simply a work at a URL, such as a license or a '\n                    'terms-of-service document, use '\n                    'schemaorgProperties/labeledLink instead: a licence is '\n                    'a work, not a role, and wrapping it in a Role forces '\n                    'every consumer through an indirection to reach the '\n                    'thing itself.\\n'\n                    'Defined here as a block rather than inline in a '\n                    'profile so that more than one consumer can reuse it.',\n     'type': 'object',\n     'properties': {'@type': {'default': ['schema:LinkRole'],\n                              'type': 'array',\n                              'items': {'type': 'string'},\n                              'contains': {'const': 'schema:LinkRole'},\n                              'minItems': 1},\n                    'schema:linkRelationship': {'description': 'How the '\n                                                               'target '\n                                                               'relates to '\n                                                               'the '\n                                                               'subject, '\n                                                               'as a '\n                                                               'controlled-vocabulary '\n                                                               'value or a '\n                                                               'plain '\n                                                               'string '\n                                                               'label. '\n                                                               'Required: '\n                                                               'a typed '\n                                                               'link whose '\n                                                               'relationship '\n                                                               'is '\n                                                               'unstated '\n                                                               'carries no '\n                                                               'more '\n                                                               'information '\n                                                               'than a '\n                                                               'bare URL, '\n                                                               'which is '\n                                                               'what '\n                                                               'schemaorgProperties/labeledLink '\n                                                               'is for.',\n                                                '$ref': '#/$defs/cdifConceptOrTermOrString',\n                                                'x-jsonld-id': 'http://schema.org/linkRelationship'},\n                    'schema:target': {'type': 'object',\n                                      'description': 'The entry point '\n                                                     'being linked to. It '\n                                                     'gives a schema:url, '\n                                                     'a schema:name, or '\n                                                     'both: a target that '\n                                                     'is known only by a '\n                                                     'description, such as '\n                                                     'a cited work with no '\n                                                     'web address, carries '\n                                                     'the name alone. '\n                                                     'Deliberately not '\n                                                     'sealed: real targets '\n                                                     'also carry '\n                                                     'schema:httpMethod, '\n                                                     'schema:urlTemplate, '\n                                                     'schema:contentType '\n                                                     'and domain-specific '\n                                                     'properties, and '\n                                                     'JSON-LD is '\n                                                     'open-world.',\n                                      'properties': {'@type': {'default': ['schema:EntryPoint'],\n                                                               'type': 'array',\n                                                               'items': {'type': 'string'},\n                                                               'contains': {'const': 'schema:EntryPoint'},\n                                                               'minItems': 1},\n                                                     'schema:name': {'type': 'string',\n                                                                     'minLength': 1,\n                                                                     'x-jsonld-id': 'http://schema.org/name'},\n                                                     'schema:url': {'type': 'string',\n                                                                    'format': 'uri',\n                                                                    'pattern': '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\\\s]*$',\n                                                                    'x-jsonld-id': 'http://schema.org/url'},\n                                                     'schema:encodingFormat': {'type': 'array',\n                                                                               'items': {'type': 'string'},\n                                                                               'description': 'registered '\n                                                                                              'MIME '\n                                                                                              'types '\n                                                                                              'are '\n                                                                                              'expected; '\n                                                                                              'an '\n                                                                                              'array '\n                                                                                              'of '\n                                                                                              'strings',\n                                                                               'x-jsonld-id': 'http://schema.org/encodingFormat'}},\n                                      'required': ['@type'],\n                                      'anyOf': [{'required': ['schema:url']},\n                                                {'required': ['schema:name']}],\n                                      'x-jsonld-id': 'http://schema.org/target'}},\n     'required': ['@type', 'schema:linkRelationship', 'schema:target'],\n     '$defs': {'cdifConceptOrTermOrString': {'$ref': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml'}},\n     'x-jsonld-prefixes': {'schema': 'http://schema.org/',\n                           'skos': 'http://www.w3.org/2004/02/skos/core#'},\n     'x-bblocks-metadata': {'itemIdentifier': 'cdif.bbr.metadata.schemaorgProperties.linkRole',\n                            'register': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json',\n                            'version': '0.1',\n                            'dateOfLastChange': '2026-12-16'}}\n\nOn instance['schema:relatedLink'][0]:\n    {'@type': ['schema:LinkRole'],\n     'schema:linkRelationship': 'implementationSoftware',\n     'target': {'@type': ['schema:EntryPoint'],\n                'schema:name': 'DDE Geological Time Viewer Web Application',\n                'schema:url': 'https://deep-time.org/geological-time/'}}"
+              "result": true,
+              "isError": false,
+              "message": "Validation passed"
             }
           ]
         },
@@ -930,24 +928,9 @@
             {
               "op": "shacl-report",
               "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl",
-              "graph": "@prefix schema1: <http://schema.org/> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms false ;\n    sh:result [ a sh:ValidationResult ;\n            sh:focusNode [ a schema1:LinkRole ;\n                    schema1:linkRelationship \"implementationSoftware\" ] ;\n            sh:resultMessage \"A schema:LinkRole must carry a schema:target naming what is linked to.\" ;\n            sh:resultPath schema1:target ;\n            sh:resultSeverity sh:Violation ;\n            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;\n            sh:sourceShape [ a sh:PropertyShape ;\n                    sh:message \"A schema:LinkRole must carry a schema:target naming what is linked to.\" ;\n                    sh:minCount 1 ;\n                    sh:path schema1:target ] ] .\n\n",
+              "graph": "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n[] a sh:ValidationReport ;\n    sh:conforms true .\n\n",
               "isError": false,
-              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: 1 violation"
-            },
-            {
-              "op": "shacl-result",
-              "resultSeverity": "http://www.w3.org/ns/shacl#Violation",
-              "focusNode": "cbd9acfa59cda6948dx7",
-              "resultPath": "schema1:target",
-              "sourceConstraintComponent": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-              "sourceShape": null,
-              "sourceShapeDescription": "cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)",
-              "value": null,
-              "resultMessage": "A schema:LinkRole must carry a schema:target naming what is linked to.",
-              "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl",
-              "isError": true,
-              "severity": "error",
-              "message": "Violation (sh:MinCountConstraintComponent):\n  Source shape: cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)\n  Focus node: _:cbd9acfa59cda6948dx7\n  Result path: schema1:target\n  Message: A schema:LinkRole must carry a schema:target naming what is linked to."
+              "message": "Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: no results"
             },
             {
               "shaclFile": "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl",
@@ -962,7 +945,9 @@
                   "nodes": []
                 },
                 "cdifd:CDIFEntryPointShape": {
-                  "nodes": []
+                  "nodes": [
+                    "<urn:dde:example-geological-time-viewer>/schema1:relatedLink/schema1:target"
+                  ]
                 },
                 "cdifd:CDIFLinkRoleShape": {
                   "nodes": [
@@ -980,7 +965,7 @@
                 }
               },
               "isError": false,
-              "message": "Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl:\n - Shape _:cb4061451fcf3b305ax0: *none*\n - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:CDIFEntryPointShape: *none*\n - Shape cdifd:CDIFLinkRoleShape: <urn:dde:example-geological-time-viewer>/schema1:relatedLink\n - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:first: *none*\n - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:linkRoleTargetUrlShape: *none*\n"
+              "message": "Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl:\n - Shape _:cb4061451fcf3b305ax0: *none*\n - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:first: *none*\n - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:CDIFEntryPointShape: <urn:dde:example-geological-time-viewer>/schema1:relatedLink/schema1:target\n - Shape cdifd:CDIFLinkRoleShape: <urn:dde:example-geological-time-viewer>/schema1:relatedLink\n - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:first: *none*\n - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:rest/rdf:first: *none*\n - Shape cdifd:linkRoleTargetUrlShape: *none*\n"
             },
             {
               "op": "shacl-report",
@@ -1161,7 +1146,7 @@
   "hasWarnings": false,
   "counts": {
     "total": 1,
-    "passed": 0,
-    "failed": 1
+    "passed": 1,
+    "failed": 0
   }
 }
