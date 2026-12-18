@@ -20,15 +20,17 @@ x-defs:
           type,laboratory classification, feature type).
         type: array
         items:
-          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/cdifConceptOrTermOrString
+          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
         x-jsonld-id: http://schema.org/additionalType
       schema:name:
-        description: A place name for the location, either as a string or a DefinedTerm
-          from a gazetteer.
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/DefinedTerm
+        description: A place name for the location. A place is a thing in the world,
+          so the name may be a string or a vocabulary value, such as a gazetteer entry
+          (a schema:DefinedTerm, an inline skos:Concept or an @id reference; the shared
+          cdifConceptOrTermOrString union). Other names go in schema:alternateName,
+          other identifiers in schema:sameAs.
         x-jsonld-id: http://schema.org/name
+        allOf:
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
       schema:identifier:
         description: Formal identifier for this place (e.g. ROR identifier for a facility).
         anyOf:
@@ -36,13 +38,20 @@ x-defs:
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/Identifier
         x-jsonld-id: http://schema.org/identifier
       schema:alternateName:
-        description: Alternate or abbreviated name(s) for this place.
+        description: Alternate or abbreviated name(s) for this place, as plain strings.
+          An alternate identifier goes in schema:sameAs.
+        type: array
+        items:
+          type: string
+        x-jsonld-id: http://schema.org/alternateName
+      schema:sameAs:
+        description: other identifiers for the place, e.g. its entries in other gazetteers
         type: array
         items:
           anyOf:
           - type: string
-          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/DefinedTerm
-        x-jsonld-id: http://schema.org/alternateName
+          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        x-jsonld-id: http://schema.org/sameAs
       schema:geo:
         description: Either a bounding box or a point location.
         anyOf:
@@ -144,38 +153,52 @@ x-defs:
         properties:
           '@type':
             type: array
+            description: 'The simple feature class of the geometry (sf: <http://www.opengis.net/ont/sf#>).'
             items:
               type: string
+              enum:
+              - sf:Point
+              - sf:LineString
+              - sf:Polygon
+              - sf:MultiPoint
+              - sf:MultiLineString
+              - sf:MultiPolygon
+              - sf:GeometryCollection
             minItems: 1
-            description: 'Optional; should be an sf: (<http://www.opengis.net/ont/sf#>)
-              SimpleFeature geometry type -- nothing checks it (review IG-1.2-simpleFeature).
-              See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl'
+            maxItems: 1
           geosparql:asWKT:
-            type: object
-            properties:
-              '@type':
-                anyOf:
-                - type: string
-                  enum:
-                  - geosparql:wktLiteral
-                - type: array
-                  description: deprecated, invalid JSON-LD; use the string form
-                  items:
-                    type: string
-                  contains:
+            type: array
+            description: The geometry as WKT. Repeatable, for example to give the
+              same geometry in more than one coordinate reference system.
+            minItems: 1
+            items:
+              type: object
+              properties:
+                '@type':
+                  anyOf:
+                  - type: string
                     enum:
                     - geosparql:wktLiteral
-                  minItems: 1
-              '@value':
-                type: string
-                description: a WKT geometry description string, e.g. 'POINT(-76 -18)'
-          geosparql:crs:
-            description: identifier string for coordinate reference system, e.g.,
-              'CRS84'
-            allOf:
-            - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+                  - type: array
+                    description: deprecated, invalid JSON-LD; use the string form
+                    items:
+                      type: string
+                    contains:
+                      enum:
+                      - geosparql:wktLiteral
+                    minItems: 1
+                '@value':
+                  type: string
+                  description: a WKT geometry description string, e.g. 'POINT(-76
+                    -18)'. The coordinate reference system is CRS84 (longitude then
+                    latitude) unless the string starts with another CRS IRI in angle
+                    brackets, e.g. '<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18
+                    -76)'.
         required:
+        - '@type'
         - geosparql:asWKT
+    required:
+    - '@type'
     anyOf:
     - required:
       - schema:name
@@ -186,10 +209,6 @@ x-defs:
     - required:
       - geosparql:hasGeometry
     $defs:
-      cdifConceptOrTermOrString:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
-      DefinedTerm:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
       Identifier:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.identifier
     x-jsonld-prefixes:
@@ -198,7 +217,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.spatialExtent
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/spatialExtent/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.additionalProperty:
@@ -237,22 +256,18 @@ x-defs:
       schema:unitCode:
         anyOf:
         - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.additionalProperty/$defs/DefinedTerm
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
         x-jsonld-id: http://schema.org/unitCode
       schema:unitText:
         type: string
         x-jsonld-id: http://schema.org/unitText
     required:
+    - '@type'
     - schema:name
     - schema:value
     $defs:
-      DefinedTerm:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
       propertyID_item:
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.additionalProperty/$defs/DefinedTerm
+        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
     x-jsonld-prefixes:
       schema: http://schema.org/
       nxs: https://manual.nexusformat.org/classes/
@@ -260,7 +275,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.additionalProperty
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/additionalProperty/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.identifier:
@@ -276,7 +291,7 @@ x-defs:
 
       the using schema adds its own string branch, as cdifCore does for the
 
-      Dataset''s schema:identifier (review IG-1.5-schemaIdentifier).
+      Dataset''s schema:identifier.
 
       '
     type: object
@@ -306,6 +321,7 @@ x-defs:
       schema:url:
         type: string
         format: uri
+        pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
         description: 'web-resolveable string for the identifier; host name part is
           location of a resolver that will return some representation for the given
           identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ '
@@ -324,8 +340,37 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.identifier
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/identifier/schema.yaml
+    x-schema-version: https://json-schema.org/draft/2020-12/schema
+  cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString:
+    title: CDIF Concept-or-Term-or-String
+    description: Shared shape for a CDIF property that carries either a controlled-vocabulary
+      value or a bare string label. Wraps cdifConceptOrTerm (SKOS-concept @id-ref,
+      schema:DefinedTerm, or inline cdif:Concept) with a plain-string alternative
+      used for legacy or single-word labels not yet bound to a vocabulary.
+    anyOf:
+    - type: string
+    - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm
+    $defs:
+      additionalTypeValue:
+        description: A schema:additionalType value. As the union above, except that
+          an inline skos:Concept must have an @id, matching the SHACL rule on schema:additionalType.
+        anyOf:
+        - type: string
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
+        - allOf:
+          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.skosProperties.skosConcept/$defs/Concept
+          - type: object
+            required:
+            - '@id'
+    x-bblocks-metadata:
+      itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
+      register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
+      version: '0.1'
+      dateOfLastChange: '2026-12-16'
+    x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.cdifDataType.objectReference:
     title: Object Reference
@@ -344,22 +389,6 @@ x-defs:
       version: '0.1'
       dateOfLastChange: '2026-11-30'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/objectReference/schema.yaml
-    x-schema-version: https://json-schema.org/draft/2020-12/schema
-  cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString:
-    title: CDIF Concept-or-Term-or-String
-    description: Shared shape for a CDIF property that carries either a controlled-vocabulary
-      value or a bare string label. Wraps cdifConceptOrTerm (SKOS-concept @id-ref,
-      schema:DefinedTerm, or inline cdif:Concept) with a plain-string alternative
-      used for legacy or single-word labels not yet bound to a vocabulary.
-    anyOf:
-    - type: string
-    - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm
-    x-bblocks-metadata:
-      itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
-      register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
-      version: '0.1'
-      dateOfLastChange: '2026-12-03'
-    x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.definedTerm:
     description: "schema.org Defined Term schema.\n\n**Union-type policy:** In CDIF
@@ -396,10 +425,7 @@ x-defs:
         description: 'The controlled vocabulary responsible for this keyword, as EITHER
           a plain URI string identifying the vocabulary, OR an object reference ({"@id":
           "<uri>"}) to a vocabulary defined elsewhere in the document. Both forms
-          are already in use across CDIF profiles and downstream ADA building blocks;
-          permitting only the string form made the object form - the natural JSON-LD
-          spelling of a reference - invalid, while this class''s own union-type policy
-          above explicitly anticipates both.'
+          are already in use across CDIF profiles and downstream ADA building blocks.'
         anyOf:
         - type: string
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeGeographicDataset/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
@@ -436,12 +462,12 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.definedTerm
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/definedTerm/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm:
     description: A SKOS concept identified by URI, a schema:DefinedTerm, or an inline
-      cdif:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary
+      skos:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary
       reference or an inline concept definition.
     anyOf:
     - description: reference to a skos concept for the data type
@@ -453,7 +479,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTerm/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.skosProperties.skosConcept:
@@ -725,7 +751,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.skosProperties.skosConcept
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/skosProperties/skosConcept/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
 title: DDE Geographic Dataset properties

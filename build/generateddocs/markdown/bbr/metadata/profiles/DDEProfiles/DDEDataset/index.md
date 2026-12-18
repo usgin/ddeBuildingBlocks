@@ -476,22 +476,22 @@ DDE discovery metadata for a China 1:500K Hydrogeological Map as a geographic da
 
 <urn:dde:example-hydrogeological-map> a schema1:Dataset ;
     schema1:additionalProperty [ a schema1:PropertyValue ;
-            schema1:name "Reference System Type" ;
-            schema1:propertyID dde:referenceSystemType ;
-            schema1:value "geodeticGeographic2D" ],
-        [ a schema1:PropertyValue ;
-            schema1:name "Spatial Resolution" ;
-            schema1:propertyID dde:spatialResolution ;
-            schema1:value "1:500000" ],
-        [ a schema1:PropertyValue ;
             schema1:name "Coordinate Reference System" ;
             schema1:propertyID dde:referenceSystemIdentifier ;
             schema1:url "https://epsg.io/4326" ;
             schema1:value "EPSG:4326" ],
         [ a schema1:PropertyValue ;
+            schema1:name "Reference System Type" ;
+            schema1:propertyID dde:referenceSystemType ;
+            schema1:value "geodeticGeographic2D" ],
+        [ a schema1:PropertyValue ;
             schema1:name "Spatial Representation Type" ;
             schema1:propertyID dde:spatialRepresentationType ;
-            schema1:value "vector" ] ;
+            schema1:value "vector" ],
+        [ a schema1:PropertyValue ;
+            schema1:name "Spatial Resolution" ;
+            schema1:propertyID dde:spatialResolution ;
+            schema1:value "1:500000" ] ;
     schema1:additionalType [ a schema1:DefinedTerm ;
             schema1:inDefinedTermSet "dde:codelist/ResourceTypeCode" ;
             schema1:name "Geographic Dataset" ;
@@ -663,7 +663,7 @@ x-bblocks-metadata:
   itemIdentifier: dde.bbr.metadata.profiles.DDEProfiles.DDEDataset
   register: https://usgin.github.io/ddeBuildingBlocks/build/register.json
   version: '0.1'
-  dateOfLastChange: '2026-11-18'
+  dateOfLastChange: '2026-12-18'
 
 ```
 
@@ -682,10 +682,13 @@ Links to the schema:
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "dcterms": "http://purl.org/dc/terms/",
     "dcat": "http://www.w3.org/ns/dcat#",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "cdifa1": "cdif:access/profile1/",
     "cdif": "https://w3id.org/cdif/",
     "prov": "http://www.w3.org/ns/prov#",
     "ex": "https://example.org/",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
     "dde": "https://www.ddeworld.org/resource/",
     "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
     "geosparql": "http://www.opengis.net/ont/geosparql#",

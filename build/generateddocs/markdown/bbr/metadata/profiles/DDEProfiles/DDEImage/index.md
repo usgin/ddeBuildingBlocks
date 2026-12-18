@@ -538,13 +538,13 @@ DDE discovery metadata for a Landsat-8 multispectral scene of the Tibetan Platea
 
 <urn:dde:example-landsat8-tibet> a schema1:Dataset ;
     schema1:additionalProperty [ a schema1:PropertyValue ;
-            schema1:name "Wavelength Range" ;
-            schema1:propertyID dde:wavelength ;
-            schema1:value "0.43-2.29 micrometers" ],
-        [ a schema1:PropertyValue ;
             schema1:name "Processing Level" ;
             schema1:propertyID dde:processingLevel ;
-            schema1:value "Level2" ] ;
+            schema1:value "Level2" ],
+        [ a schema1:PropertyValue ;
+            schema1:name "Wavelength Range" ;
+            schema1:propertyID dde:wavelength ;
+            schema1:value "0.43-2.29 micrometers" ] ;
     schema1:additionalType [ a schema1:DefinedTerm ;
             schema1:inDefinedTermSet "dde:codelist/ResourceTypeCode" ;
             schema1:name "Image" ;
@@ -563,13 +563,13 @@ DDE discovery metadata for a Landsat-8 multispectral scene of the Tibetan Platea
             schema1:name "browse image" ] ;
     schema1:inLanguage "eng" ;
     schema1:keywords [ a schema1:DefinedTerm ;
-            schema1:inDefinedTermSet "dde:codelist/TopicCategoryCode" ;
-            schema1:name "Geoscientific Information" ;
-            schema1:termCode "geoscientificInformation" ],
-        [ a schema1:DefinedTerm ;
             schema1:inDefinedTermSet "dde:codelist/AcquisitionTypeCode" ;
             schema1:name "Remote Sensing" ;
             schema1:termCode "remoteSensing" ],
+        [ a schema1:DefinedTerm ;
+            schema1:inDefinedTermSet "dde:codelist/TopicCategoryCode" ;
+            schema1:name "Geoscientific Information" ;
+            schema1:termCode "geoscientificInformation" ],
         "Landsat-8",
         "Tibetan Plateau",
         "multispectral",
@@ -591,6 +591,11 @@ DDE discovery metadata for a Landsat-8 multispectral scene of the Tibetan Platea
                     schema1:name "Passive solar" ],
                 [ a schema1:Product,
                         schema1:Thing ;
+                    schema1:additionalType dde:equipment,
+                        wd:Q3099911 ;
+                    schema1:name "Operational Land Imager (OLI)" ],
+                [ a schema1:Product,
+                        schema1:Thing ;
                     schema1:additionalType dde:platform,
                         wd:Q3099911 ;
                     schema1:name "Landsat-8" ],
@@ -598,12 +603,7 @@ DDE discovery metadata for a Landsat-8 multispectral scene of the Tibetan Platea
                         schema1:Thing ;
                     schema1:additionalType dde:sensorType,
                         wd:Q3099911 ;
-                    schema1:name "Multispectral" ],
-                [ a schema1:Product,
-                        schema1:Thing ;
-                    schema1:additionalType dde:equipment,
-                        wd:Q3099911 ;
-                    schema1:name "Operational Land Imager (OLI)" ] ;
+                    schema1:name "Multispectral" ] ;
             schema1:name "Landsat-8 OLI imagery acquisition" ;
             schema1:participant [ a schema1:Role ;
                     schema1:contributor [ a schema1:Organization ;
@@ -737,7 +737,7 @@ x-bblocks-metadata:
   itemIdentifier: dde.bbr.metadata.profiles.DDEProfiles.DDEImage
   register: https://usgin.github.io/ddeBuildingBlocks/build/register.json
   version: '0.1'
-  dateOfLastChange: '2026-11-18'
+  dateOfLastChange: '2026-12-18'
 
 ```
 
@@ -756,10 +756,13 @@ Links to the schema:
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "dcterms": "http://purl.org/dc/terms/",
     "dcat": "http://www.w3.org/ns/dcat#",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "cdifa1": "cdif:access/profile1/",
     "cdif": "https://w3id.org/cdif/",
     "prov": "http://www.w3.org/ns/prov#",
     "ex": "https://example.org/",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
     "dde": "https://www.ddeworld.org/resource/",
     "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
     "geosparql": "http://www.opengis.net/ont/geosparql#",

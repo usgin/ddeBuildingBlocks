@@ -1,0 +1,507 @@
+Validation report for dde.bbr.metadata.profiles.DDEProfiles.DDEDiscovery - DDE Geoscience Discovery metadata
+=== Files ===
+Using exampleDDEDiscovery.json from examples
+JSON-LD context is present - uplifting
+Output JSON-LD example_1_1.jsonld created
+Output Turtle example_1_1.ttl created
+=== End Files ===
+
+=== JSON Schema ===
+
+** Validation error **
+ValidationError: 'schema:target' is a required property
+
+Failed validating 'required' in schema['allOf'][0]['allOf'][0]['properties']['schema:relatedLink']['items']:
+    {'$schema': 'https://json-schema.org/draft/2020-12/schema',
+     'description': 'A typed link, implemented as a schema.org LinkRole: '
+                    'schema:linkRelationship names how the target relates '
+                    'to the subject, and schema:target carries the '
+                    'EntryPoint actually being linked to.\n'
+                    'This is the right shape when the relationship itself '
+                    'is the point -- "this is the canonical version of", '
+                    '"this is the download endpoint for". Where the value '
+                    'is simply a work at a URL, such as a license or a '
+                    'terms-of-service document, use '
+                    'schemaorgProperties/labeledLink instead: a licence is '
+                    'a work, not a role, and wrapping it in a Role forces '
+                    'every consumer through an indirection to reach the '
+                    'thing itself.\n'
+                    'Defined here as a block rather than inline in a '
+                    'profile so that more than one consumer can reuse it.',
+     'type': 'object',
+     'properties': {'@type': {'default': ['schema:LinkRole'],
+                              'type': 'array',
+                              'items': {'type': 'string'},
+                              'contains': {'const': 'schema:LinkRole'},
+                              'minItems': 1},
+                    'schema:linkRelationship': {'description': 'How the '
+                                                               'target '
+                                                               'relates to '
+                                                               'the '
+                                                               'subject, '
+                                                               'as a '
+                                                               'controlled-vocabulary '
+                                                               'value or a '
+                                                               'plain '
+                                                               'string '
+                                                               'label. '
+                                                               'Required: '
+                                                               'a typed '
+                                                               'link whose '
+                                                               'relationship '
+                                                               'is '
+                                                               'unstated '
+                                                               'carries no '
+                                                               'more '
+                                                               'information '
+                                                               'than a '
+                                                               'bare URL, '
+                                                               'which is '
+                                                               'what '
+                                                               'schemaorgProperties/labeledLink '
+                                                               'is for.',
+                                                '$ref': '#/$defs/cdifConceptOrTermOrString',
+                                                'x-jsonld-id': 'http://schema.org/linkRelationship'},
+                    'schema:target': {'type': 'object',
+                                      'description': 'The entry point '
+                                                     'being linked to. It '
+                                                     'gives a schema:url, '
+                                                     'a schema:name, or '
+                                                     'both: a target that '
+                                                     'is known only by a '
+                                                     'description, such as '
+                                                     'a cited work with no '
+                                                     'web address, carries '
+                                                     'the name alone. '
+                                                     'Deliberately not '
+                                                     'sealed: real targets '
+                                                     'also carry '
+                                                     'schema:httpMethod, '
+                                                     'schema:urlTemplate, '
+                                                     'schema:contentType '
+                                                     'and domain-specific '
+                                                     'properties, and '
+                                                     'JSON-LD is '
+                                                     'open-world.',
+                                      'properties': {'@type': {'default': ['schema:EntryPoint'],
+                                                               'type': 'array',
+                                                               'items': {'type': 'string'},
+                                                               'contains': {'const': 'schema:EntryPoint'},
+                                                               'minItems': 1},
+                                                     'schema:name': {'type': 'string',
+                                                                     'minLength': 1,
+                                                                     'x-jsonld-id': 'http://schema.org/name'},
+                                                     'schema:url': {'type': 'string',
+                                                                    'format': 'uri',
+                                                                    'pattern': '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$',
+                                                                    'x-jsonld-id': 'http://schema.org/url'},
+                                                     'schema:encodingFormat': {'type': 'array',
+                                                                               'items': {'type': 'string'},
+                                                                               'description': 'registered '
+                                                                                              'MIME '
+                                                                                              'types '
+                                                                                              'are '
+                                                                                              'expected; '
+                                                                                              'an '
+                                                                                              'array '
+                                                                                              'of '
+                                                                                              'strings',
+                                                                               'x-jsonld-id': 'http://schema.org/encodingFormat'}},
+                                      'required': ['@type'],
+                                      'anyOf': [{'required': ['schema:url']},
+                                                {'required': ['schema:name']}],
+                                      'x-jsonld-id': 'http://schema.org/target'}},
+     'required': ['@type', 'schema:linkRelationship', 'schema:target'],
+     '$defs': {'cdifConceptOrTermOrString': {'$ref': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml'}},
+     'x-jsonld-prefixes': {'schema': 'http://schema.org/',
+                           'skos': 'http://www.w3.org/2004/02/skos/core#'},
+     'x-bblocks-metadata': {'itemIdentifier': 'cdif.bbr.metadata.schemaorgProperties.linkRole',
+                            'register': 'https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json',
+                            'version': '0.1',
+                            'dateOfLastChange': '2026-12-16'}}
+
+On instance['schema:relatedLink'][0]:
+    {'@type': ['schema:LinkRole'],
+     'schema:linkRelationship': 'order',
+     'target': {'@type': ['schema:EntryPoint'],
+                'schema:name': 'China geological maps that are available',
+                'schema:url': 'http://en.cgs.gov.cn/'}}
+=== End JSON Schema ===
+
+=== SHACL ===
+Validation result for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl: no results
+Focus nodes for _sources/profiles/DDEProfiles/DDEDiscovery/rules.shacl:
+ - Shape _:cb98266bab66beff96x0: *none*
+ - Shape _:cb98266bab66beff96x8: *none*
+ - Shape _:cb98266bab66beff96x9: *none*
+ - Shape cdifd:DDECatalogRecordShape: *none*
+ - Shape cdifd:DDEDatasetMandatoryShape: *none*
+ - Shape cdifd:DDEImageObjectShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image
+ - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:rightsProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:rightsProperty/sh:or/rdf:rest/rdf:first: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/qualityProperties/qualityMeasure/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/qualityProperties/qualityMeasure/rules.shacl:
+ - Shape _:cb15002eb981eec592x0: *none*
+ - Shape _:cb15002eb981eec592x1: *none*
+ - Shape _:cb15002eb981eec592x2: *none*
+ - Shape _:cb15002eb981eec592x3: *none*
+ - Shape _:cb15002eb981eec592x5: *none*
+ - Shape _:cb15002eb981eec592x6: *none*
+ - Shape cdifd:qualityMeasurementNode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:qualityMeasurementNode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:qualityMeasurementNode: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl:
+ - Shape _:cbdda60e0f4ba24324x0: *none*
+ - Shape _:cbdda60e0f4ba24324x10: *none*
+ - Shape _:cbdda60e0f4ba24324x12: *none*
+ - Shape _:cbdda60e0f4ba24324x1: *none*
+ - Shape _:cbdda60e0f4ba24324x2: *none*
+ - Shape _:cbdda60e0f4ba24324x3: *none*
+ - Shape _:cbdda60e0f4ba24324x5: *none*
+ - Shape _:cbdda60e0f4ba24324x7: *none*
+ - Shape _:cbdda60e0f4ba24324x9: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFDefinedTermShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl:
+ - Shape _:cb79bfa50ec4f98ec2x0: *none*
+ - Shape _:cb79bfa50ec4f98ec2x12: *none*
+ - Shape _:cb79bfa50ec4f98ec2x14: *none*
+ - Shape _:cb79bfa50ec4f98ec2x16: *none*
+ - Shape _:cb79bfa50ec4f98ec2x1: *none*
+ - Shape _:cb79bfa50ec4f98ec2x28: *none*
+ - Shape _:cb79bfa50ec4f98ec2x29: *none*
+ - Shape _:cb79bfa50ec4f98ec2x4: *none*
+ - Shape _:cb79bfa50ec4f98ec2x5: *none*
+ - Shape _:cb79bfa50ec4f98ec2x6: *none*
+ - Shape _:cb79bfa50ec4f98ec2x7: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:first: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:AdditionalTypeUriShouldBeIRIShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,dcat:CatalogRecord
+ - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierShape: *none*
+ - Shape cdifd:CDIFIdentifierTypeTermShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFIdentifierTypeTermShape: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:first: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:PropertyIDUriShouldBeIRIShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl:
+ - Shape _:cbe1526ea59371c7e7x0: *none*
+ - Shape cdifd:ConceptShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:ConceptShape: *none*
+ - Shape cdifd:conceptBroaderNotSelfShape: *none*
+ - Shape cdifd:prefLabelUniqueLangShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/temporalExtent/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/temporalExtent/rules.shacl:
+ - Shape _:cb084fed9bc67a6a34x11: *none*
+ - Shape _:cb084fed9bc67a6a34x1: *none*
+ - Shape _:cb084fed9bc67a6a34x2: *none*
+ - Shape _:cb084fed9bc67a6a34x7: *none*
+ - Shape _:cb084fed9bc67a6a34x8: *none*
+ - Shape _:cb084fed9bc67a6a34x9: *none*
+ - Shape cdifd:calendarInstantShape: *none*
+ - Shape cdifd:numericInstantShape: *none*
+ - Shape cdifd:temporalCoverageNode: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>,<urn:uuid:22e1d1ca752a7bc3ff4e90014e760e8a08947654>
+ - Shape cdifd:temporalCoverageObjectProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:temporalCoverageObjectProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:temporalExtentProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:temporalExtentProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:timeInstantNode: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:temporalCoverage/time:hasBeginning,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:temporalCoverage/time:hasEnd
+ - Shape cdifd:timeIntervalNode/sh:or/rdf:first: *none*
+ - Shape cdifd:timeIntervalNode/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:timeIntervalNode: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:temporalCoverage
+ - Shape cdifd:timePositionNode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:timePositionNode: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:temporalCoverage/time:hasBeginning/time:inTimePosition,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:temporalCoverage/time:hasEnd/time:inTimePosition
+
+Validation result for _sources/DDEproperties/ddeCore/rules.shacl: no results
+Focus nodes for _sources/DDEproperties/ddeCore/rules.shacl:
+ - Shape cdifd:DDEImageObjectShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:image
+ - Shape cdifd:DDERequiredDatasetShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifCore/rules.shacl: 1 warning
+
+** Validation warning **
+Warning (sh:MinCountConstraintComponent):
+  Source shape: cdifd:creatorProperty
+  Focus node: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>
+  Result path: schema1:creator
+  Message: At least one creator (author/originator) is recommended
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifCore/rules.shacl:
+ - Shape _:cbbd80f26ec80820a4x0: *none*
+ - Shape _:cbbd80f26ec80820a4x13: *none*
+ - Shape _:cbbd80f26ec80820a4x14: *none*
+ - Shape _:cbbd80f26ec80820a4x15: *none*
+ - Shape _:cbbd80f26ec80820a4x1: *none*
+ - Shape _:cbbd80f26ec80820a4x2: *none*
+ - Shape _:cbbd80f26ec80820a4x8: *none*
+ - Shape _:cbbd80f26ec80820a4x9: *none*
+ - Shape cdifd:CDIFCatalogRecordShape: *none*
+ - Shape cdifd:CDIFDatasetMandatoryShape: *none*
+ - Shape cdifd:CDIFRecordSubjectTypeShape: *none*
+ - Shape cdifd:CDIFSubjectOfPlacementShape/sh:property/sh:not: *none*
+ - Shape cdifd:CDIFSubjectOfPlacementShape/sh:property/sh:qualifiedValueShape: *none*
+ - Shape cdifd:CDIFSubjectOfPlacementShape: *none*
+ - Shape cdifd:catalogRecordTypeLiteralShape/sh:property/sh:not: *none*
+ - Shape cdifd:catalogRecordTypeLiteralShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>,<urn:uuid:22e1d1ca752a7bc3ff4e90014e760e8a08947654>
+ - Shape cdifd:creatorListMemberProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:creatorListMemberProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:creatorValueProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:creatorValueProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:resourceIdentifierProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:rightsProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:rightsProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape soso:DatasetNS1Shape: *none*
+ - Shape soso:DatasetNS2Shape: *none*
+ - Shape soso:DatasetNS3Shape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/cdifDataType/cdifCatalogRecord/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/cdifDataType/cdifCatalogRecord/rules.shacl:
+ - Shape cdifd:CDIFCatalogRecordShape: *none*
+ - Shape cdifd:catalogRecordAdditionalTypeIRIShape: *none*
+ - Shape cdifd:catalogRecordNotAClassShape/sh:not: *none*
+ - Shape cdifd:catalogRecordNotAClassShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/organization/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/organization/rules.shacl:
+ - Shape cdifd:CDIFOrganizationShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFOrganizationShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFOrganizationShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/person/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/person/rules.shacl:
+ - Shape _:cb213ae4b22fa70c61x10: *none*
+ - Shape _:cb213ae4b22fa70c61x5: *none*
+ - Shape _:cb213ae4b22fa70c61x8: *none*
+ - Shape cdifd:CDIFContactPointShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFContactPointShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFContactPointShape: <urn:uuid:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:maintainer/schema1:contactPoint
+ - Shape cdifd:CDIFPersonShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFPersonShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFPersonShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFPersonShape: <urn:uuid:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:maintainer
+ - Shape cdifd:affiliationProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:affiliationProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:contactPointProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:contactPointProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:maintainerOrProviderContactPointShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:maintainerOrProviderContactPointShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlOffer/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlOffer/rules.shacl:
+ - Shape cdifd:CDIFAccessConditionShape/sh:property/sh:qualifiedValueShape: *none*
+ - Shape cdifd:CDIFAccessConditionShape: *none*
+ - Shape cdifd:CDIFAccessOfferShape: *none*
+ - Shape cdifd:CDIFAccessRuleTargetShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAction/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAction/rules.shacl:
+ - Shape cdifd:ODRLActionShape/sh:or/rdf:first: *none*
+ - Shape cdifd:ODRLActionShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:ODRLActionShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlConstraint/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlConstraint/rules.shacl:
+ - Shape cdifd:ODRLConstraintShape: *none*
+ - Shape cdifd:ODRLConstraintSlotShape: *none*
+ - Shape cdifd:ODRLLogicalConstraintShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlPolicy/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlPolicy/rules.shacl:
+ - Shape cdifd:ODRLAgreementShape: *none*
+ - Shape cdifd:ODRLAssertionShape: *none*
+ - Shape cdifd:ODRLOfferShape: *none*
+ - Shape cdifd:ODRLPolicyPermissionOrProhibitionShape: *none*
+ - Shape cdifd:ODRLPolicyShape: *none*
+ - Shape cdifd:ODRLPrivacyShape: *none*
+ - Shape cdifd:ODRLRequestShape: *none*
+ - Shape cdifd:ODRLSetShape: *none*
+ - Shape cdifd:ODRLTicketShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlRule/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlRule/rules.shacl:
+ - Shape cdifd:ODRLRuleShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAsset/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAsset/rules.shacl:
+ - Shape cdifd:ODRLAssetCollectionShape/sh:or/rdf:first: *none*
+ - Shape cdifd:ODRLAssetCollectionShape: *none*
+ - Shape cdifd:ODRLAssetRoleShape/sh:or/rdf:first: *none*
+ - Shape cdifd:ODRLAssetRoleShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:ODRLAssetRoleShape: *none*
+ - Shape cdifd:ODRLAssetShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlParty/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlParty/rules.shacl:
+ - Shape cdifd:ODRLPartyCollectionShape/sh:or/rdf:first: *none*
+ - Shape cdifd:ODRLPartyCollectionShape: *none*
+ - Shape cdifd:ODRLPartyRoleShape/sh:or/rdf:first: *none*
+ - Shape cdifd:ODRLPartyRoleShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:ODRLPartyRoleShape: *none*
+ - Shape cdifd:ODRLPartyShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/provProperties/derivedFrom/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/provProperties/derivedFrom/rules.shacl:
+ - Shape _:cb3c44f973ddd7a4eax0: *none*
+ - Shape cdifd:derivedFromProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:derivedFromProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:derivedFromProperty: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/prov:wasDerivedFrom
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/labeledLink/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/labeledLink/rules.shacl:
+ - Shape _:cbc02110ce702f2f15x0: *none*
+ - Shape _:cbc02110ce702f2f15x1: *none*
+ - Shape _:cbc02110ce702f2f15x3: *none*
+ - Shape _:cbc02110ce702f2f15x4: *none*
+ - Shape _:cbc02110ce702f2f15x5: *none*
+ - Shape cdifd:CDIFLabeledLinkShape: *none*
+ - Shape cdifd:CDIFLabeledLinkTypeShape: *none*
+ - Shape cdifd:CDIFLabeledLinkUrlValueShape: *none*
+ - Shape cdifd:CDIFRelationShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFRelationShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFRelationShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/provProperties/generatedBy/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/provProperties/generatedBy/rules.shacl:
+ - Shape _:cb21b895ee2e7c9eeax0: *none*
+ - Shape cdifd:generatedByNode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:generatedByNode: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/agentInRole/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/agentInRole/rules.shacl:
+ - Shape _:cbfab5c00b41462fbex0: *none*
+ - Shape _:cbfab5c00b41462fbex10: *none*
+ - Shape _:cbfab5c00b41462fbex13: *none*
+ - Shape _:cbfab5c00b41462fbex14: *none*
+ - Shape _:cbfab5c00b41462fbex15: *none*
+ - Shape _:cbfab5c00b41462fbex16: *none*
+ - Shape _:cbfab5c00b41462fbex18: *none*
+ - Shape _:cbfab5c00b41462fbex1: *none*
+ - Shape _:cbfab5c00b41462fbex20: *none*
+ - Shape _:cbfab5c00b41462fbex21: *none*
+ - Shape _:cbfab5c00b41462fbex25: *none*
+ - Shape _:cbfab5c00b41462fbex2: *none*
+ - Shape _:cbfab5c00b41462fbex3: *none*
+ - Shape _:cbfab5c00b41462fbex4: *none*
+ - Shape _:cbfab5c00b41462fbex5: *none*
+ - Shape _:cbfab5c00b41462fbex6: *none*
+ - Shape _:cbfab5c00b41462fbex7: *none*
+ - Shape _:cbfab5c00b41462fbex8: *none*
+ - Shape _:cbfab5c00b41462fbex9: *none*
+ - Shape cdifd:CDIFRoleShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFRoleShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFRoleShape: *none*
+ - Shape cdifd:agentInRoleDefinedTermShape/sh:or/rdf:first: *none*
+ - Shape cdifd:agentInRoleDefinedTermShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:agentInRoleDefinedTermShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords
+ - Shape cdifd:definedTermValueShape/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:definedTermValueShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:additionalType,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords,<urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:keywords
+ - Shape cdifd:roleNameProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:roleNameProperty/sh:or/rdf:rest/rdf:first: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/dataDownload/rules.shacl: 1 warning
+
+** Validation warning **
+Warning (sh:MinCountConstraintComponent):
+  Source shape: cdifd:dataDownloadConformsToRecommended/sh:property (path dcterms:conformsTo)
+  Focus node: _:cb634801ea4dae4f30x3
+  Result path: dcterms:conformsTo
+  Message: Recommended: include dcterms:conformsTo to identify the standard or specification this distribution conforms to.
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/dataDownload/rules.shacl:
+ - Shape _:cb1f48257896981584x0: *none*
+ - Shape _:cb1f48257896981584x1: *none*
+ - Shape cdifd:CDIFDataDownloadContentUrlValueShape: *none*
+ - Shape cdifd:CDIFDataDownloadShape: *none*
+ - Shape cdifd:checksumAlgorithmValueProperty/sh:or/rdf:first: *none*
+ - Shape cdifd:checksumAlgorithmValueProperty/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:checksumNode: *none*
+ - Shape cdifd:dataDownloadConformsToRecommended: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:distribution
+ - Shape cdifd:pixelSizeValueShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl: 1 violation
+
+** Validation error **
+Violation (sh:MinCountConstraintComponent):
+  Source shape: cdifd:CDIFLinkRoleShape/sh:property (path schema1:target)
+  Focus node: _:cb634801ea4dae4f30x11
+  Result path: schema1:target
+  Message: A schema:LinkRole must carry a schema:target naming what is linked to.
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/linkRole/rules.shacl:
+ - Shape _:cb4061451fcf3b305ax0: *none*
+ - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:first: *none*
+ - Shape cdifd:CDIFEntryPointShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:CDIFEntryPointShape: *none*
+ - Shape cdifd:CDIFLinkRoleShape: <urn:cgs:22e1d1ca752a7bc3ff4e90014e760e8a08947654>/schema1:relatedLink
+ - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:first: *none*
+ - Shape cdifd:linkRoleTargetUrlShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:linkRoleTargetUrlShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/monetaryGrant/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/monetaryGrant/rules.shacl:
+ - Shape _:cb168a299d312ba8bex0: *none*
+ - Shape _:cb168a299d312ba8bex11: *none*
+ - Shape _:cb168a299d312ba8bex1: *none*
+ - Shape _:cb168a299d312ba8bex2: *none*
+ - Shape _:cb168a299d312ba8bex3: *none*
+ - Shape _:cb168a299d312ba8bex4: *none*
+ - Shape _:cb168a299d312ba8bex5: *none*
+ - Shape _:cb168a299d312ba8bex6: *none*
+ - Shape _:cb168a299d312ba8bex7: *none*
+ - Shape _:cb168a299d312ba8bex8: *none*
+ - Shape cdifd:fundingShape/sh:or/rdf:first: *none*
+ - Shape cdifd:fundingShape/sh:or/rdf:rest/rdf:first: *none*
+ - Shape cdifd:fundingShape: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/webAPI/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/webAPI/rules.shacl:
+ - Shape _:cb6894ab3a19614bf4x10: *none*
+ - Shape _:cb6894ab3a19614bf4x11: *none*
+ - Shape _:cb6894ab3a19614bf4x12: *none*
+ - Shape _:cb6894ab3a19614bf4x13: *none*
+ - Shape _:cb6894ab3a19614bf4x14: *none*
+ - Shape _:cb6894ab3a19614bf4x15: *none*
+ - Shape _:cb6894ab3a19614bf4x16: *none*
+ - Shape _:cb6894ab3a19614bf4x17: *none*
+ - Shape _:cb6894ab3a19614bf4x18: *none*
+ - Shape _:cb6894ab3a19614bf4x19: *none*
+ - Shape _:cb6894ab3a19614bf4x1: *none*
+ - Shape _:cb6894ab3a19614bf4x20: *none*
+ - Shape _:cb6894ab3a19614bf4x2: *none*
+ - Shape _:cb6894ab3a19614bf4x3: *none*
+ - Shape _:cb6894ab3a19614bf4x4: *none*
+ - Shape _:cb6894ab3a19614bf4x5: *none*
+ - Shape _:cb6894ab3a19614bf4x7: *none*
+ - Shape _:cb6894ab3a19614bf4x8: *none*
+ - Shape _:cb6894ab3a19614bf4x9: *none*
+ - Shape cdifd:webAPINode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:webAPINode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:webAPINode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:webAPINode/sh:property/sh:or/rdf:first: *none*
+ - Shape cdifd:webAPINode: *none*
+
+Validation result for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/action/rules.shacl: no results
+Focus nodes for https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/action/rules.shacl:
+ - Shape cdifd:CDIFActionQueryInputShape: *none*
+ - Shape cdifd:CDIFActionTargetShape: *none*
+ - Shape cdifd:CDIFWebServiceActionShape: *none*
+
+Validation result for _sources/DDEproperties/ddeResourceType/rules.shacl: no results
+Focus nodes for _sources/DDEproperties/ddeResourceType/rules.shacl:
+ - Shape cdifd:DDEResourceTypeShape: *none*
+
+=== End SHACL ===
+

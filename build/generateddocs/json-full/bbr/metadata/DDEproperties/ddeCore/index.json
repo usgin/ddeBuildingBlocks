@@ -33,20 +33,41 @@
     "cdif.bbr.metadata.cdifDataType.cdifCatalogRecord": [
       "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/cdifDataType/cdifCatalogRecord/rules.shacl"
     ],
-    "cdif.bbr.metadata.schemaorgProperties.definedTerm": [
-      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl"
-    ],
     "cdif.bbr.metadata.schemaorgProperties.identifier": [
       "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/identifier/rules.shacl"
-    ],
-    "cdif.bbr.metadata.skosProperties.skosConcept": [
-      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl"
     ],
     "cdif.bbr.metadata.schemaorgProperties.organization": [
       "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/organization/rules.shacl"
     ],
+    "cdif.bbr.metadata.schemaorgProperties.definedTerm": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/definedTerm/rules.shacl"
+    ],
+    "cdif.bbr.metadata.skosProperties.skosConcept": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/skosProperties/skosConcept/rules.shacl"
+    ],
     "cdif.bbr.metadata.schemaorgProperties.person": [
       "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/schemaorgProperties/person/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlOffer": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlOffer/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlAction": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAction/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlConstraint": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlConstraint/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlPolicy": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlPolicy/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlRule": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlRule/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlAsset": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlAsset/rules.shacl"
+    ],
+    "cdif.bbr.metadata.odrlProperties.odrlParty": [
+      "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/odrlProperties/odrlParty/rules.shacl"
     ],
     "cdif.bbr.metadata.provProperties.derivedFrom": [
       "https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/provProperties/derivedFrom/rules.shacl"
@@ -96,7 +117,7 @@
   "sourceLdContext": "https://usgin.github.io/ddeBuildingBlocks/_sources/DDEproperties/ddeCore/context.jsonld",
   "resolvedSchemaProperties": "https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeCore/resolvedProperties.json",
   "sourceFiles": "https://usgin.github.io/ddeBuildingBlocks/_sources/DDEproperties/ddeCore/",
-  "validationPassed": true,
+  "validationPassed": false,
   "testOutputs": "https://github.com/usgin/ddeBuildingBlocks/blob/main/build/tests/bbr/metadata/DDEproperties/ddeCore/",
   "description": "## DDE Required Metadata Properties\n\nExtends CDIF mandatory metadata with DDE-specific required fields:\n\n- **Resource type** (`schema:additionalType`): At least one `schema:DefinedTerm` from the DDE `ResourceTypeCode` codelist, which defines 42 geoscience-specific resource types.\n- **Topic category keywords** (`schema:keywords`): At least one `schema:DefinedTerm` from the DDE `TopicCategoryCode` codelist.\n- **Acquisition type keywords** (`schema:keywords`): At least one `schema:DefinedTerm` from the DDE `AcquisitionTypeCode` codelist.\n- **Browse graphics** (`schema:image`): Optional. Any number of `schema:ImageObject`, each with a `schema:contentUrl`, matching the DDE XSD where `browseGraphic` is `minOccurs=\"0\" maxOccurs=\"unbounded\"`.\n- **Profile conformance**: none declared here. In DDE the profiles under `profiles/DDEProfiles` are what a document instance conforms to, so each pins its own `https://w3id.org/cdif/dde/1.0/{profileName}`. `schema:subjectOf` is inherited from `cdifCore`, which requires it and refs `cdifCatalogRecord` for its shape. Until 2026-11-15 this block pinned a `ddeCore` register path with no version, through a `ddeCatalogRecord` wrapper now in `archive/deprecated/`.\n\nThis building block uses `allOf` to compose the CDIF mandatory base schema with the DDE-specific constraints.\n",
   "examples": [
@@ -127,7 +148,7 @@
           "language": "ttl",
           "url": "https://usgin.github.io/ddeBuildingBlocks/build/tests/bbr/metadata/DDEproperties/ddeCore/example_1_1.ttl",
           "sizeBytes": 2635,
-          "code": "@prefix dcat: <http://www.w3.org/ns/dcat#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix schema1: <http://schema.org/> .\n\n<https://doi.org/23609/53w7klh> a schema1:Dataset ;\n    schema1:additionalType [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/ResourceTypeCode\" ;\n            schema1:name \"Dataset\" ;\n            schema1:termCode \"dataset\" ] ;\n    schema1:dateModified \"2016-04-14\" ;\n    schema1:identifier [ a schema1:PropertyValue ;\n            schema1:propertyID \"https://registry.identifiers.org/registry/doi\" ;\n            schema1:url \"https://doi.org/23609/53w7klh\" ;\n            schema1:value \"doi:23609/53w7klh\" ] ;\n    schema1:image [ a schema1:ImageObject ;\n            schema1:contentUrl \"http://azgs.az.gov/repository/browse/3757.jpg\" ;\n            schema1:encodingFormat \"application/xml\" ;\n            schema1:name \"Quick view lithostratigraphic map of Arizona\" ],\n        [ a schema1:ImageObject ;\n            schema1:contentUrl \"http://azgs.az.gov/repository/browse/2222.jpg\" ;\n            schema1:encodingFormat \"image/png\" ;\n            schema1:name \"Another map of Arizona\" ] ;\n    schema1:keywords [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/TopicCategoryCode\" ;\n            schema1:name \"Geoscientific Information\" ;\n            schema1:termCode \"geoscientificInformation\" ],\n        [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/AcquisitionTypeCode\" ;\n            schema1:name \"Synthesis from Multiple Sources\" ;\n            schema1:termCode \"synthesisFromMultipleSources\" ],\n        [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/AcquisitionTypeCode\" ;\n            schema1:name \"Digital Conversion from Published Source\" ;\n            schema1:termCode \"digitalConversionFromPublishedSource\" ],\n        \"Arizona\",\n        \"Geologic Map\",\n        \"Geology\",\n        \"United States\" ;\n    schema1:license [ a schema1:CreativeWork ;\n            schema1:name \"Creative Commons CC0 1.0 Universal\" ;\n            schema1:url \"https://creativecommons.org/publicdomain/zero/1.0/\" ] ;\n    schema1:name \"US-AZ_AZGS_1M_Lithostratigraphy\" ;\n    schema1:subjectOf <urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3> ;\n    schema1:url \"https://hdl.handle.net/10150/630741\" .\n\n<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3> a schema1:Dataset ;\n    dcterms:conformsTo <https://w3id.org/cdif/core/2.0>,\n        <https://w3id.org/cdif/discovery/2.0> ;\n    schema1:about <https://doi.org/23609/53w7klh> ;\n    schema1:additionalType dcat:CatalogRecord ;\n    schema1:sdDatePublished \"2017-04-24\" .\n\n"
+          "code": "@prefix dcat: <http://www.w3.org/ns/dcat#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix schema1: <http://schema.org/> .\n\n<https://doi.org/23609/53w7klh> a schema1:Dataset ;\n    schema1:additionalType [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/ResourceTypeCode\" ;\n            schema1:name \"Dataset\" ;\n            schema1:termCode \"dataset\" ] ;\n    schema1:dateModified \"2016-04-14\" ;\n    schema1:identifier [ a schema1:PropertyValue ;\n            schema1:propertyID \"https://registry.identifiers.org/registry/doi\" ;\n            schema1:url \"https://doi.org/23609/53w7klh\" ;\n            schema1:value \"doi:23609/53w7klh\" ] ;\n    schema1:image [ a schema1:ImageObject ;\n            schema1:contentUrl \"http://azgs.az.gov/repository/browse/2222.jpg\" ;\n            schema1:encodingFormat \"image/png\" ;\n            schema1:name \"Another map of Arizona\" ],\n        [ a schema1:ImageObject ;\n            schema1:contentUrl \"http://azgs.az.gov/repository/browse/3757.jpg\" ;\n            schema1:encodingFormat \"application/xml\" ;\n            schema1:name \"Quick view lithostratigraphic map of Arizona\" ] ;\n    schema1:keywords [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/AcquisitionTypeCode\" ;\n            schema1:name \"Digital Conversion from Published Source\" ;\n            schema1:termCode \"digitalConversionFromPublishedSource\" ],\n        [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/AcquisitionTypeCode\" ;\n            schema1:name \"Synthesis from Multiple Sources\" ;\n            schema1:termCode \"synthesisFromMultipleSources\" ],\n        [ a schema1:DefinedTerm ;\n            schema1:inDefinedTermSet \"dde:codelist/TopicCategoryCode\" ;\n            schema1:name \"Geoscientific Information\" ;\n            schema1:termCode \"geoscientificInformation\" ],\n        \"Arizona\",\n        \"Geologic Map\",\n        \"Geology\",\n        \"United States\" ;\n    schema1:license [ a schema1:CreativeWork ;\n            schema1:name \"Creative Commons CC0 1.0 Universal\" ;\n            schema1:url \"https://creativecommons.org/publicdomain/zero/1.0/\" ] ;\n    schema1:name \"US-AZ_AZGS_1M_Lithostratigraphy\" ;\n    schema1:subjectOf <urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3> ;\n    schema1:url \"https://hdl.handle.net/10150/630741\" .\n\n<urn:uuid:c98705ae-058a-43fb-85a2-7b5209d9a4b3> a schema1:Dataset ;\n    dcterms:conformsTo <https://w3id.org/cdif/core/2.0>,\n        <https://w3id.org/cdif/discovery/2.0> ;\n    schema1:about <https://doi.org/23609/53w7klh> ;\n    schema1:additionalType dcat:CatalogRecord ;\n    schema1:sdDatePublished \"2017-04-24\" .\n\n"
         }
       ]
     }

@@ -300,6 +300,7 @@ x-defs:
           schema:url:
             type: string
             format: uri
+            pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
             x-jsonld-id: http://schema.org/url
         required:
         - '@type'
@@ -355,6 +356,7 @@ x-defs:
           schema:url:
             type: string
             format: uri
+            pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
             description: URL to a published methodology or protocol document
             x-jsonld-id: http://schema.org/url
           schema:isBasedOn:
@@ -445,6 +447,7 @@ x-defs:
           schema:url:
             type: string
             format: uri
+            pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
             description: URL to documentation for this step
             x-jsonld-id: http://schema.org/url
           schema:position:
@@ -454,7 +457,7 @@ x-defs:
           schema:additionalType:
             type: array
             items:
-              $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
+              $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
             description: 'Further classification of this step: an @id reference to
               a concept (e.g. an activity in the CDIF provenance activity vocabulary,
               https://w3id.org/cdif/concepts/provenance/activity/), a schema:DefinedTerm,
@@ -549,7 +552,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifProvActivity
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifProvActivity/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.person:
@@ -583,26 +586,27 @@ x-defs:
         - type: string
         x-jsonld-id: http://schema.org/identifier
       schema:alternateName:
-        description: other labels by which the person might be known. A list when
-          there are several; a single label may be a plain string, as JSON-LD framing
-          writes a one-item list.
-        anyOf:
-        - type: string
-        - type: array
-          items:
-            type: string
+        description: other labels by which the person might be known, as an array
+          of strings.
+        type: array
+        items:
+          type: string
         x-jsonld-id: http://schema.org/alternateName
       schema:affiliation:
-        description: if affiliation is present, value must be a schema:Organization.
-        x-jsonld-id: http://schema.org/affiliation
-        allOf:
+        description: if affiliation is present, value must be a schema:Organization,
+          or an array of schema:Organization.
+        anyOf:
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.organization
+        - type: array
+          items:
+            $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.organization
+        x-jsonld-id: http://schema.org/affiliation
       schema:contactPoint:
         type: object
         description: An email address or a contact web page (a form, an issue tracker),
           or both; at least one is required. Schema.org also allows telephone and
           postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with
-          only vcard:hasURL), so requiring email made such records invalid.
+          only vcard:hasURL), so email is not required.
         properties:
           '@type':
             default:
@@ -616,10 +620,12 @@ x-defs:
             minItems: 1
           schema:email:
             type: string
+            pattern: ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$
             x-jsonld-id: http://schema.org/email
           schema:url:
             type: string
             format: uri
+            pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
             x-jsonld-id: http://schema.org/url
         required:
         - '@type'
@@ -651,7 +657,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.person
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/person/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.organization:
@@ -660,22 +666,15 @@ x-defs:
       '@id':
         type: string
       '@type':
+        description: Must include schema:Organization. Other type tokens may sit beside
+          it, for example a more specific kind of organization such as schema:FundingAgency,
+          schema:Consortium or schema:ResearchOrganization; that kind may be given
+          in schema:additionalType instead.
         default:
         - schema:Organization
         type: array
         items:
           type: string
-          enum:
-          - schema:Organization
-          - schema:FundingAgency
-          - schema:Consortium
-          - schema:Corporation
-          - schema:EducationalOrganization
-          - schema:FundingScheme
-          - schema:GovernmentOrganization
-          - schema:NGO
-          - schema:Project
-          - schema:ResearchOrganization
         contains:
           enum:
           - schema:Organization
@@ -683,21 +682,18 @@ x-defs:
       schema:additionalType:
         type: array
         items:
-          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.organization/$defs/cdifConceptOrTermOrString
+          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
         x-jsonld-id: http://schema.org/additionalType
       schema:name:
         type: string
         description: string label for organization that is meaningful for human users
         x-jsonld-id: http://schema.org/name
       schema:alternateName:
-        description: other labels by which the organization might be known. A list
-          when there are several; a single label may be a plain string, as JSON-LD
-          framing writes a one-item list.
-        anyOf:
-        - type: string
-        - type: array
-          items:
-            type: string
+        description: other labels by which the organization might be known, as an
+          array of strings.
+        type: array
+        items:
+          type: string
         x-jsonld-id: http://schema.org/alternateName
       schema:description:
         type: string
@@ -726,16 +722,13 @@ x-defs:
         - schema:name
       - required:
         - schema:identifier
-    $defs:
-      cdifConceptOrTermOrString:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
     x-jsonld-prefixes:
       schema: http://schema.org/
     x-bblocks-metadata:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.organization
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/organization/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.provProperties.generatedBy:
@@ -789,7 +782,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.provProperties.generatedBy
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/provProperties/generatedBy/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.cdifDataType.objectReference:
@@ -875,7 +868,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.agentInRole
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/agentInRole/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.identifier:
@@ -891,7 +884,7 @@ x-defs:
 
       the using schema adds its own string branch, as cdifCore does for the
 
-      Dataset''s schema:identifier (review IG-1.5-schemaIdentifier).
+      Dataset''s schema:identifier.
 
       '
     type: object
@@ -921,6 +914,7 @@ x-defs:
       schema:url:
         type: string
         format: uri
+        pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
         description: 'web-resolveable string for the identifier; host name part is
           location of a resolver that will return some representation for the given
           identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ '
@@ -939,7 +933,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.identifier
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/identifier/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.instrument:
@@ -970,7 +964,7 @@ x-defs:
         items:
           type: string
         minItems: 1
-        description: Must include schema:Product. schema:Thing is allowed but no longer
+        description: Must include schema:Product. schema:Thing is allowed but not
           required -- Product is a subclass of Thing, so it adds nothing. May include
           additional types.
         contains:
@@ -981,12 +975,12 @@ x-defs:
           instrument type URI (e.g. wd:Q3099911 for Wikidata scientific instrument).
         type: array
         items:
-          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.instrument/$defs/cdifConceptOrTermOrString
+          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
         minItems: 1
         x-jsonld-id: http://schema.org/additionalType
       schema:name:
         type: string
-        minLength: 3
+        minLength: 1
         description: Human-readable name for this instrument.
         x-jsonld-id: http://schema.org/name
       schema:description:
@@ -998,9 +992,7 @@ x-defs:
           abbreviation.
         type: array
         items:
-          anyOf:
-          - type: string
-          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+          type: string
         x-jsonld-id: http://schema.org/alternateName
       schema:identifier:
         description: Formal identifier(s) for this instrument. Use PropertyValue for
@@ -1014,6 +1006,7 @@ x-defs:
       schema:url:
         type: string
         format: uri
+        pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
         description: Landing page URL for this instrument.
         x-jsonld-id: http://schema.org/url
       schema:manufacturer:
@@ -1048,10 +1041,11 @@ x-defs:
         - schema:name
         x-jsonld-id: http://schema.org/model
       schema:category:
-        description: Instrument type classification(s) from a controlled vocabulary.
+        description: Instrument type classification(s) from a controlled vocabulary,
+          each a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept.
         type: array
         items:
-          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.instrument/$defs/DefinedTerm
+          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
         x-jsonld-id: http://schema.org/category
       schema:owner:
         description: Organization that owns this instrument.
@@ -1104,8 +1098,7 @@ x-defs:
         type: array
         description: Links to related resources (manuals, datasheets, calibration
           records, related instruments), each naming how the target relates to the
-          instrument. Uses the same linkRole block as cdifCore; before 2026-09-23
-          this property was a labeled link here and a LinkRole there.
+          instrument. Uses the same linkRole block as cdifCore.
         items:
           $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.instrument/$defs/LinkRole
         x-jsonld-id: http://schema.org/relatedLink
@@ -1144,16 +1137,12 @@ x-defs:
     - '@type'
     - schema:name
     $defs:
-      cdifConceptOrTermOrString:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
       Identifier:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.identifier
       Organization:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.organization
       Person:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.person
-      DefinedTerm:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
       AgentInRole:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.agentInRole
       AdditionalProperty:
@@ -1166,12 +1155,6 @@ x-defs:
           the default sits in schema:defaultValue. Contrast with AdditionalProperty
           (schema:PropertyValue), the concrete-value form carried by an analysis-event
           instrument.
-
-          Until 2026-10-09 this declared only ''@type'' and schema:name, so the description
-          named schema:defaultValue as the point of the shape while the schema did
-          not declare it. The object is open, so nothing failed -- 203 entries in
-          geochemBuildingBlocks carried a default that no schema described, and a
-          placement path ending in schema:defaultValue could not be told from a misspelling.
 
           A domain profile adds its own keys here (geochemBuildingBlocks carries ada:dataType
           and ada:fieldScope on every one of these entries). Those stay out of this
@@ -1202,12 +1185,9 @@ x-defs:
               of the parameter rather than of this shape.'
             x-jsonld-id: http://schema.org/defaultValue
           schema:value:
-            description: 'A value fixed by the procedure, where the parameter is NOT
-              overridable. Both keys are declared because both occur: measured across
-              the geochemBuildingBlocks corpus on 2026-10-09, of 369 PropertyValueSpecification
-              entries under schema:instrument, 203 carry schema:defaultValue and 166
-              carry schema:value. A specification that pins a value rather than defaulting
-              one is still a specification.'
+            description: A value fixed by the procedure, where the parameter is NOT
+              overridable. Both keys are declared because both occur. A specification
+              that pins a value rather than defaulting one is still a specification.
             x-jsonld-id: http://schema.org/value
           schema:description:
             description: Guidance text for the parameter, e.g. shown beside a form
@@ -1250,7 +1230,7 @@ x-defs:
             type: string
           schema:name:
             type: string
-            minLength: 3
+            minLength: 1
             x-jsonld-id: http://schema.org/name
           schema:description:
             type: string
@@ -1269,7 +1249,7 @@ x-defs:
             description: Component type classification.
             type: array
             items:
-              $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.instrument/$defs/cdifConceptOrTermOrString
+              $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
             x-jsonld-id: http://schema.org/additionalType
           schema:additionalProperty:
             type: array
@@ -1327,7 +1307,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.instrument
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.2'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/instrument/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.spatialExtent:
@@ -1351,15 +1331,17 @@ x-defs:
           type,laboratory classification, feature type).
         type: array
         items:
-          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/cdifConceptOrTermOrString
+          $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString/$defs/additionalTypeValue
         x-jsonld-id: http://schema.org/additionalType
       schema:name:
-        description: A place name for the location, either as a string or a DefinedTerm
-          from a gazetteer.
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/DefinedTerm
+        description: A place name for the location. A place is a thing in the world,
+          so the name may be a string or a vocabulary value, such as a gazetteer entry
+          (a schema:DefinedTerm, an inline skos:Concept or an @id reference; the shared
+          cdifConceptOrTermOrString union). Other names go in schema:alternateName,
+          other identifiers in schema:sameAs.
         x-jsonld-id: http://schema.org/name
+        allOf:
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
       schema:identifier:
         description: Formal identifier for this place (e.g. ROR identifier for a facility).
         anyOf:
@@ -1367,13 +1349,20 @@ x-defs:
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/Identifier
         x-jsonld-id: http://schema.org/identifier
       schema:alternateName:
-        description: Alternate or abbreviated name(s) for this place.
+        description: Alternate or abbreviated name(s) for this place, as plain strings.
+          An alternate identifier goes in schema:sameAs.
+        type: array
+        items:
+          type: string
+        x-jsonld-id: http://schema.org/alternateName
+      schema:sameAs:
+        description: other identifiers for the place, e.g. its entries in other gazetteers
         type: array
         items:
           anyOf:
           - type: string
-          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.spatialExtent/$defs/DefinedTerm
-        x-jsonld-id: http://schema.org/alternateName
+          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        x-jsonld-id: http://schema.org/sameAs
       schema:geo:
         description: Either a bounding box or a point location.
         anyOf:
@@ -1475,38 +1464,52 @@ x-defs:
         properties:
           '@type':
             type: array
+            description: 'The simple feature class of the geometry (sf: <http://www.opengis.net/ont/sf#>).'
             items:
               type: string
+              enum:
+              - sf:Point
+              - sf:LineString
+              - sf:Polygon
+              - sf:MultiPoint
+              - sf:MultiLineString
+              - sf:MultiPolygon
+              - sf:GeometryCollection
             minItems: 1
-            description: 'Optional; should be an sf: (<http://www.opengis.net/ont/sf#>)
-              SimpleFeature geometry type -- nothing checks it (review IG-1.2-simpleFeature).
-              See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl'
+            maxItems: 1
           geosparql:asWKT:
-            type: object
-            properties:
-              '@type':
-                anyOf:
-                - type: string
-                  enum:
-                  - geosparql:wktLiteral
-                - type: array
-                  description: deprecated, invalid JSON-LD; use the string form
-                  items:
-                    type: string
-                  contains:
+            type: array
+            description: The geometry as WKT. Repeatable, for example to give the
+              same geometry in more than one coordinate reference system.
+            minItems: 1
+            items:
+              type: object
+              properties:
+                '@type':
+                  anyOf:
+                  - type: string
                     enum:
                     - geosparql:wktLiteral
-                  minItems: 1
-              '@value':
-                type: string
-                description: a WKT geometry description string, e.g. 'POINT(-76 -18)'
-          geosparql:crs:
-            description: identifier string for coordinate reference system, e.g.,
-              'CRS84'
-            allOf:
-            - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+                  - type: array
+                    description: deprecated, invalid JSON-LD; use the string form
+                    items:
+                      type: string
+                    contains:
+                      enum:
+                      - geosparql:wktLiteral
+                    minItems: 1
+                '@value':
+                  type: string
+                  description: a WKT geometry description string, e.g. 'POINT(-76
+                    -18)'. The coordinate reference system is CRS84 (longitude then
+                    latitude) unless the string starts with another CRS IRI in angle
+                    brackets, e.g. '<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18
+                    -76)'.
         required:
+        - '@type'
         - geosparql:asWKT
+    required:
+    - '@type'
     anyOf:
     - required:
       - schema:name
@@ -1517,10 +1520,6 @@ x-defs:
     - required:
       - geosparql:hasGeometry
     $defs:
-      cdifConceptOrTermOrString:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
-      DefinedTerm:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
       Identifier:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.identifier
     x-jsonld-prefixes:
@@ -1529,7 +1528,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.spatialExtent
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/spatialExtent/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.additionalProperty:
@@ -1568,22 +1567,18 @@ x-defs:
       schema:unitCode:
         anyOf:
         - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.additionalProperty/$defs/DefinedTerm
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
         x-jsonld-id: http://schema.org/unitCode
       schema:unitText:
         type: string
         x-jsonld-id: http://schema.org/unitText
     required:
+    - '@type'
     - schema:name
     - schema:value
     $defs:
-      DefinedTerm:
-        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
       propertyID_item:
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.additionalProperty/$defs/DefinedTerm
+        $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
     x-jsonld-prefixes:
       schema: http://schema.org/
       nxs: https://manual.nexusformat.org/classes/
@@ -1591,7 +1586,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.additionalProperty
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/additionalProperty/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString:
@@ -1603,137 +1598,50 @@ x-defs:
     anyOf:
     - type: string
     - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm
+    $defs:
+      additionalTypeValue:
+        description: A schema:additionalType value. As the union above, except that
+          an inline skos:Concept must have an @id, matching the SHACL rule on schema:additionalType.
+        anyOf:
+        - type: string
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.definedTerm
+        - allOf:
+          - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.skosProperties.skosConcept/$defs/Concept
+          - type: object
+            required:
+            - '@id'
     x-bblocks-metadata:
       itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTermOrString/schema.yaml
-    x-schema-version: https://json-schema.org/draft/2020-12/schema
-  cdif.bbr.metadata.schemaorgProperties.definedTerm:
-    description: "schema.org Defined Term schema.\n\n**Union-type policy:** In CDIF
-      profile UML models an attribute typed as\nschema:DefinedTerm is represented
-      by a single attribute of that class type.\nThe JSON Schema implementation permits
-      the property value to be EITHER a\nplain string (interpreted as schema:name
-      or schema:termCode in the default\nvocabulary) OR a full schema:DefinedTerm
-      object (with explicit @type, name,\nidentifier, termCode, inDefinedTermSet).
-      Consumers should accept either form.\n\nNote that this differs from the cdif
-      Concept policy: a Concept (skos:Concept)\nin CDIF profiles MUST be a controlled-vocabulary
-      entry (object form or\n@id-reference) \u2014 plain strings are not permitted
-      for Concept-typed values\nbecause vocabulary identity cannot be recovered from
-      an unscoped label.\n"
-    type: object
-    properties:
-      '@type':
-        type: array
-        items:
-          type: string
-        contains:
-          enum:
-          - schema:DefinedTerm
-        minItems: 1
-      schema:name:
-        type: string
-        description: text label for the term that is useful to human user
-        x-jsonld-id: http://schema.org/name
-      schema:identifier:
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.identifier
-        x-jsonld-id: http://schema.org/identifier
-      schema:inDefinedTermSet:
-        description: 'The controlled vocabulary responsible for this keyword, as EITHER
-          a plain URI string identifying the vocabulary, OR an object reference ({"@id":
-          "<uri>"}) to a vocabulary defined elsewhere in the document. Both forms
-          are already in use across CDIF profiles and downstream ADA building blocks;
-          permitting only the string form made the object form - the natural JSON-LD
-          spelling of a reference - invalid, while this class''s own union-type policy
-          above explicitly anticipates both.'
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
-        x-jsonld-id: http://schema.org/inDefinedTermSet
-      schema:termCode:
-        type: string
-        description: A representative code for this keyword in the controlled vocabulary.
-          Analogous to skos:Notation
-        x-jsonld-id: http://schema.org/termCode
-      schema:about:
-        description: 'What this term is about, or the part it plays in the record,
-          as EITHER a plain string OR an object reference ({"@id": "<uri>"}). schema.org
-          lists schema:DefinedTerm in the domain of schema:about. In CDIF records
-          it marks where a keyword came from when that is not the dataset''s own description:
-          for example ''DCATtheme'' for a keyword taken from dcat:theme, or ''portal
-          level value'' for one that describes the source portal and not the dataset.'
-        anyOf:
-        - type: string
-        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
-        x-jsonld-id: http://schema.org/about
-    allOf:
-    - required:
-      - '@type'
-    - anyOf:
-      - required:
-        - schema:name
-      - required:
-        - schema:identifier
-      - required:
-        - schema:termCode
-    x-jsonld-prefixes:
-      schema: http://schema.org/
-    x-bblocks-metadata:
-      itemIdentifier: cdif.bbr.metadata.schemaorgProperties.definedTerm
-      register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
-      version: '0.1'
-      dateOfLastChange: '2026-12-03'
-    x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/definedTerm/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.labeledLink:
     description: 'Schema for a labeled link, a profile of schema.org/CreativeWork:
-      a resolvable URL with an optional name and description. Optionally carries the
-      DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses
-      a typed relationship rather than a plain reference.
-
-      Those two properties were a separate block, cdifDataType/cdifReference, which
-      was an allOf of this schema plus exactly those two optional properties and nothing
-      else -- its dcat:Relationship co-type mandate had already been removed because
-      it made every labeled link unsatisfiable and broke every schema:license example
-      that followed schema.org''s own advice. Since both are optional, folding them
-      in here changes no document''s validity while removing a block and five levels
-      of $defs/Reference indirection. cdifReference was retired 2026-09-23.'
+      a resolvable URL (schema:url, required) with an optional name and description.
+      @type must contain schema:CreativeWork, and that is the only type required;
+      other types may be declared beside it. Optionally carries the DCAT relation
+      surface (dcat:hadRole, dcterms:relation) for a link that also expresses a typed
+      relationship; such a link may add dcat:Relationship to @type, but a node typed
+      dcat:Relationship alone is not a labeled link and does not validate.'
     type: object
     properties:
       '@type':
-        description: 'Either construct, or both. A labeled link is a schema:CreativeWork
-          at a URL; a dcat:Relationship is DCAT''s association class for a typed relation
-          to another resource. A node may declare both -- CDIF''s own relation examples
-          do -- but NEITHER IS REQUIRED TO ACCOMPANY THE OTHER.
-
-          That is the whole point of the anyOf. Until 2026-09-08 this block''s Relation
-          half required contains: dcat:Relationship while the labeled-link half required
-          contains: schema:CreativeWork, and under allOf both applied to every instance,
-          so an ordinary labeled link was unsatisfiable. Of profile-core''s licenses
-          the 29 plain strings and 1 @id-reference passed while the 10 that followed
-          schema.org''s own recommendation -- "use schema:CreativeWork to provide
-          a label (name) for the license" -- failed. 412782113 fixed that by deleting
-          the dcat:Relationship mandate outright, which left the JSON Schema with
-          no notion of dcat:Relationship at all while rules.shacl went on targeting
-          it as a class. A pure DCAT relation then met a SHACL requirement with no
-          schema counterpart. This anyOf restores the type to the schema WITHOUT restoring
-          the conjunction.'
+        description: 'Must contain schema:CreativeWork: a labeled link is a work at
+          a URL. Other types may be listed beside it. A link that also expresses a
+          DCAT relation may add dcat:Relationship, with dcat:hadRole and dcterms:relation;
+          a node typed dcat:Relationship alone is not a labeled link.'
         default:
         - schema:CreativeWork
         type: array
         items:
           type: string
         minItems: 1
-        anyOf:
-        - contains:
-            enum:
-            - schema:CreativeWork
-        - contains:
-            enum:
-            - dcat:Relationship
+        contains:
+          enum:
+          - schema:CreativeWork
       schema:name:
         type: string
         x-jsonld-id: http://schema.org/name
@@ -1743,6 +1651,7 @@ x-defs:
       schema:url:
         type: string
         format: uri
+        pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
         x-jsonld-id: http://schema.org/url
       dcat:hadRole:
         description: 'Role of the related resource. Present only on a link that expresses
@@ -1750,14 +1659,11 @@ x-defs:
 
           DCAT''s declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and
           dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node
-          typed dcat:Role. That form was NOT accepted here before 2026-10-01: this
-          property was cdifConceptOrTermOrString alone, which matches a bare string,
-          a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of
-          which a dcat:Role-typed node satisfies, because JSON Schema does no subclass
-          reasoning.
+          typed dcat:Role. It is a branch of its own beside cdifConceptOrTermOrString,
+          which matches a bare string, a sealed @id reference, a schema:DefinedTerm
+          or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because
+          JSON Schema does no subclass reasoning.
 
-          dcat:Role is added as a branch rather than replacing the others, so the
-          DCAT-native form becomes valid without invalidating anything already written.
           Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT''s range is dcat:Role
           alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id
           reference and a string. That is the same both-forms stance taken on dcterms:relation,
@@ -1785,33 +1691,16 @@ x-defs:
           So objectReference-only would be stricter than both DCAT and DCMI and would
           reject a form the specification sanctions. The anyOf matches how schema:additionalType
           is handled here: both forms valid, the object form used in examples and
-          required only where a `contains` pins a specific value.
-
-          It was string-only until 2026-10-01, which rejected the @id form outright.
-          Reported from outside by a PSDI validator taking a things-not-strings approach
-          (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples
-          and wrote {"@id": ...}, which failed both layers -- while CDIF''s own documented
-          URI serialization policy (agents.md) says URI values SHOULD be {"@id": ...}.
-          The register required the one form its own policy argues against.'
+          required only where a `contains` pins a specific value.'
         anyOf:
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
         - type: string
           format: uri
+          pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
         x-jsonld-id: http://purl.org/dc/terms/relation
     required:
     - '@type'
-    allOf:
-    - if:
-        required:
-        - '@type'
-        properties:
-          '@type':
-            contains:
-              enum:
-              - schema:CreativeWork
-      then:
-        required:
-        - schema:url
+    - schema:url
     $defs:
       cdifConceptOrTermOrString:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
@@ -1852,7 +1741,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.labeledLink
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/labeledLink/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.schemaorgProperties.linkRole:
@@ -1867,11 +1756,8 @@ x-defs:
       and wrapping it in a Role forces every consumer through an indirection to reach
       the thing itself.
 
-      Defined here as a block rather than inline in a profile (where it lived until
-      2026-09-23) so that more than one consumer can reuse it. While it was inline
-      in cdifCore, schemaorgProperties/instrument could not reach it and defined schema:relatedLink
-      as a labeled link instead -- the same property carrying two different shapes
-      depending on which node held it.'
+      Defined here as a block rather than inline in a profile so that more than one
+      consumer can reuse it.'
     type: object
     properties:
       '@type':
@@ -1894,7 +1780,9 @@ x-defs:
         - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.linkRole/$defs/cdifConceptOrTermOrString
       schema:target:
         type: object
-        description: 'The entry point being linked to. Deliberately not sealed: real
+        description: 'The entry point being linked to. It gives a schema:url, a schema:name,
+          or both: a target that is known only by a description, such as a cited work
+          with no web address, carries the name alone. Deliberately not sealed: real
           targets also carry schema:httpMethod, schema:urlTemplate, schema:contentType
           and domain-specific properties, and JSON-LD is open-world.'
         properties:
@@ -1910,19 +1798,31 @@ x-defs:
             minItems: 1
           schema:name:
             type: string
+            minLength: 1
             x-jsonld-id: http://schema.org/name
           schema:url:
             type: string
             format: uri
+            pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$
             x-jsonld-id: http://schema.org/url
           schema:encodingFormat:
-            type: string
-            description: registered MIME types are expected
+            type: array
+            items:
+              type: string
+            description: registered MIME types are expected; an array of strings
             x-jsonld-id: http://schema.org/encodingFormat
+        required:
+        - '@type'
+        anyOf:
+        - required:
+          - schema:url
+        - required:
+          - schema:name
         x-jsonld-id: http://schema.org/target
     required:
     - '@type'
     - schema:linkRelationship
+    - schema:target
     $defs:
       cdifConceptOrTermOrString:
         $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.cdifConceptOrTermOrString
@@ -1933,12 +1833,87 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.schemaorgProperties.linkRole
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/linkRole/schema.yaml
+    x-schema-version: https://json-schema.org/draft/2020-12/schema
+  cdif.bbr.metadata.schemaorgProperties.definedTerm:
+    description: "schema.org Defined Term schema.\n\n**Union-type policy:** In CDIF
+      profile UML models an attribute typed as\nschema:DefinedTerm is represented
+      by a single attribute of that class type.\nThe JSON Schema implementation permits
+      the property value to be EITHER a\nplain string (interpreted as schema:name
+      or schema:termCode in the default\nvocabulary) OR a full schema:DefinedTerm
+      object (with explicit @type, name,\nidentifier, termCode, inDefinedTermSet).
+      Consumers should accept either form.\n\nNote that this differs from the cdif
+      Concept policy: a Concept (skos:Concept)\nin CDIF profiles MUST be a controlled-vocabulary
+      entry (object form or\n@id-reference) \u2014 plain strings are not permitted
+      for Concept-typed values\nbecause vocabulary identity cannot be recovered from
+      an unscoped label.\n"
+    type: object
+    properties:
+      '@type':
+        type: array
+        items:
+          type: string
+        contains:
+          enum:
+          - schema:DefinedTerm
+        minItems: 1
+      schema:name:
+        type: string
+        description: text label for the term that is useful to human user
+        x-jsonld-id: http://schema.org/name
+      schema:identifier:
+        anyOf:
+        - type: string
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.schemaorgProperties.identifier
+        x-jsonld-id: http://schema.org/identifier
+      schema:inDefinedTermSet:
+        description: 'The controlled vocabulary responsible for this keyword, as EITHER
+          a plain URI string identifying the vocabulary, OR an object reference ({"@id":
+          "<uri>"}) to a vocabulary defined elsewhere in the document. Both forms
+          are already in use across CDIF profiles and downstream ADA building blocks.'
+        anyOf:
+        - type: string
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        x-jsonld-id: http://schema.org/inDefinedTermSet
+      schema:termCode:
+        type: string
+        description: A representative code for this keyword in the controlled vocabulary.
+          Analogous to skos:Notation
+        x-jsonld-id: http://schema.org/termCode
+      schema:about:
+        description: 'What this term is about, or the part it plays in the record,
+          as EITHER a plain string OR an object reference ({"@id": "<uri>"}). schema.org
+          lists schema:DefinedTerm in the domain of schema:about. In CDIF records
+          it marks where a keyword came from when that is not the dataset''s own description:
+          for example ''DCATtheme'' for a keyword taken from dcat:theme, or ''portal
+          level value'' for one that describes the source portal and not the dataset.'
+        anyOf:
+        - type: string
+        - $ref: https://usgin.github.io/ddeBuildingBlocks/build/annotated/bbr/metadata/DDEproperties/ddeActivity/schema-oas3.0.yaml#/x-defs/cdif.bbr.metadata.cdifDataType.objectReference
+        x-jsonld-id: http://schema.org/about
+    allOf:
+    - required:
+      - '@type'
+    - anyOf:
+      - required:
+        - schema:name
+      - required:
+        - schema:identifier
+      - required:
+        - schema:termCode
+    x-jsonld-prefixes:
+      schema: http://schema.org/
+    x-bblocks-metadata:
+      itemIdentifier: cdif.bbr.metadata.schemaorgProperties.definedTerm
+      register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
+      version: '0.1'
+      dateOfLastChange: '2026-12-16'
+    x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/schemaorgProperties/definedTerm/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm:
     description: A SKOS concept identified by URI, a schema:DefinedTerm, or an inline
-      cdif:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary
+      skos:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary
       reference or an inline concept definition.
     anyOf:
     - description: reference to a skos concept for the data type
@@ -1950,7 +1925,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.cdifDataType.cdifConceptOrTerm
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/cdifDataType/cdifConceptOrTerm/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
   cdif.bbr.metadata.skosProperties.skosConcept:
@@ -2222,7 +2197,7 @@ x-defs:
       itemIdentifier: cdif.bbr.metadata.skosProperties.skosConcept
       register: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/register.json
       version: '0.1'
-      dateOfLastChange: '2026-12-03'
+      dateOfLastChange: '2026-12-16'
     x-schema-source: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/build/annotated/bbr/metadata/skosProperties/skosConcept/schema.yaml
     x-schema-version: https://json-schema.org/draft/2020-12/schema
 type: object
