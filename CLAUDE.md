@@ -306,10 +306,11 @@ without touching `vendor/`, run `--refresh-shapes` in a throwaway `git worktree`
 matched HEAD. If that recurs, `git add` the files refreshes the stale index entry and stages
 nothing. The `build/**/_visited_properties.tsv` files are still CRLF in the index; leave them to CI.
 
-**The register's 12 `build/tests/**/example_1_1.validation_failed.txt` files are expected.**
-`bblocks-postprocess` marks a report failed on *any* SHACL result, advisory ones included, so 12
-reports are "failed" on nothing but warnings and info. Do not read them as breakage, and do not chase
-them as bugs — check the severities inside before acting.
+**A `build/tests/**/*.validation_failed.txt` file now means a real failure.** Until 2026-12,
+`bblocks-postprocess` marked a report failed on *any* SHACL result, so a dozen reports were
+"failed" on warnings and info alone. Since the 2026-12-18 build it fails only on violations or
+schema errors: all 21 reports are `validation_passed`, and warnings appear inside them. The
+register-wide verdict is `summary` in `build/tests/report.json` (16/16 passed on 2026-12-18).
 
 URI-valued `schema:propertyID`s are written `{"@id": …}` (`ddeCore`, `DDEDiscovery`, `DDEDocument`,
 `DDESemanticResource`), as `additionalProperty`'s `PropertyIDUriShouldBeIRIShape` requires — a
