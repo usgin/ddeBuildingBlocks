@@ -3,14 +3,15 @@
 @prefix sh:          <http://www.w3.org/ns/shacl#> .
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/> .
-@prefix cdi:         <http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/> .
+@prefix cdi:         <http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/> .
 @prefix cdif:        <https://w3id.org/cdif/> .
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 # Validates data cube nodes typed as cdi:StructuredDataSet.
-# JSON schema requires @type containing cdi:StructuredDataSet and
-# recommends cdif:hasPhysicalMapping.
+# The JSON Schema requires @type and at least one cdif:hasPhysicalMapping. This
+# shape stays a Warning: it targets every StructuredDataSet in the bundle,
+# including Data Description distributions, whose schema (cdifStructuredDataSet)
+# does not require mappings.
 cdifd:dataCubeShape
     a sh:NodeShape ;
     sh:targetClass cdi:StructuredDataSet ;

@@ -1,8 +1,8 @@
 ---
 $schema: https://json-schema.org/draft/2020-12/schema
-title: Direct data access to a resource via web servcie
+title: Direct data access to a resource via web service
 description: use schema.org Action to document url or url template and parameters to request data through
-  a web accessible location. At this point, schema is set up for one action-- an HTTP Get that requests
+  a web accessible location. At this point, schema is set up for one action- an HTTP Get that requests
   data. The url template parameters (in curly brackets '{}') specify query paramters to filter the source
   data, request particular output formats or other aspects of data.
 type: object
@@ -15,10 +15,13 @@ properties:
       const: schema:WebAPI
     minItems: 1
   'schema:serviceType':
-    anyOf:
-    - type: string
-    - $ref: '#/$defs/DefinedTerm'
-    description: specify the kind of service. Ideally this should be a resolvable identifier. Currently
+    type: array
+    minItems: 1
+    items:
+      $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
+    description: specify the kind of service. An array; each item is a string, an
+      @id reference, a schema:DefinedTerm or an inline skos:Concept. Ideally this should be a
+      resolvable identifier. Currently
       there is no widely adopted registry for serviceType identifiers, in large part because services
       might be defined at different levels of granularity, and classifications might focus on function,
       data formats, thematic content, security, or other aspects of the service definition. For interoperability,
@@ -28,18 +31,27 @@ properties:
     description: Description of access privileges required to use the API, e.g. registration, licensing,
       payments. Note that access constraints applying to all distributions of the resource should be specified
       in the access constraints for the resource description as a whole.
-    oneOf:
-    - type: string
-      default: not specified
-    - $ref: '#/$defs/Reference'
+    type: array
+    items:
+      anyOf:
+      - type: string
+        default: not specified
+      - description: a reference to a terms-of-service document
+        $ref: ../../cdifDataType/objectReference/schema.yaml
+      - $ref: '#/$defs/Reference'
+    minItems: 1
   'schema:documentation':
     description: a document that provides a machine-actionable description of a service instance. Examples
       include OpenAPI documents, OGC Capabilities documents. Software designed to utilise a particular
       service type will typically include functionality to parse such a description document and engage
       with the service endpoint. If such a document is available for the service instance providing the
       resource distribution, it should be included in the distribution metadata.
-    oneOf:
+    # {@id} branch as on schema:termsOfService above: cdifd:webAPINode accepts sh:nodeKind
+    # sh:IRI here too.
+    anyOf:
     - type: string
+    - description: a reference to the service description document
+      $ref: ../../cdifDataType/objectReference/schema.yaml
     - $ref: '#/$defs/Reference'
   'schema:potentialAction':
     type: array
@@ -47,13 +59,12 @@ properties:
     items:
       $ref: '#/$defs/Action'
 required:
+- '@type'
 - 'schema:serviceType'
 - 'schema:potentialAction'
 - 'schema:termsOfService'
 $defs:
   Reference:
     $ref: ../../schemaorgProperties/labeledLink/schema.yaml
-  DefinedTerm:
-    $ref: ../definedTerm/schema.yaml
   Action:
     $ref: ../action/schema.yaml

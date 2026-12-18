@@ -8,16 +8,48 @@ properties:
     type: object
     description: JSON-LD context declaring namespace prefixes used in the metadata record.
     properties:
+      # Pins follow context/cdif-context-2.0.jsonld; tools/check_context_pins.py checks them.
       schema:
         const: "http://schema.org/"
+        description: >-
+          Must be http://schema.org/ (http, not https). https://schema.org/ is a different
+          IRI: under it schema:Dataset expands to a term no CDIF shape targets, and this
+          const rejects it. Many generators emit an https schema.org context, so check it
+          first when a record fails here.
       dcterms:
         const: "http://purl.org/dc/terms/"
-      spdx:
-        const: "http://spdx.org/rdf/terms#"
       dcat:
         const: "http://www.w3.org/ns/dcat#"
       prov:
         const: "http://www.w3.org/ns/prov#"
+      spdx:
+        const: "http://spdx.org/rdf/terms#"
+      skos:
+        const: "http://www.w3.org/2004/02/skos/core#"
+      time:
+        const: "http://www.w3.org/2006/time#"
+      xsd:
+        const: "http://www.w3.org/2001/XMLSchema#"
+      rdf:
+        const: "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      odrl:
+        const: "http://www.w3.org/ns/odrl/2/"
+      dqv:
+        const: "http://www.w3.org/ns/dqv#"
+      geosparql:
+        const: "http://www.opengis.net/ont/geosparql#"
+      sf:
+        const: "http://www.opengis.net/ont/sf#"
+      cdi:
+        const: "http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/"
+      cdif:
+        const: "https://w3id.org/cdif/"
+      wd:
+        const: "https://www.wikidata.org/entity/"
+      # Not in the normative table: the CDIF Access ODRL profile prefix, used by an ODRL
+      # Offer in schema:conditionsOfAccess. Pinned as in cdifAccess.
+      cdifa1:
+        const: "https://w3id.org/cdif/access/profile1/"
     required:
     - schema
     - dcterms
@@ -32,28 +64,24 @@ properties:
       of this metadata record, or the JSON-LD object that is the digital object containing the metadata
       information.
   '@type':
-    description: a schema.org Class that specifies the expected information content for the metadata record.
-      The array must include at least one schema.org type value. Default is schema:Dataset.
+    description: >-
+      The types of the described resource. The array must include schema:Dataset. Further types may
+      be added, from schema.org (e.g. schema:Collection, schema:SoftwareSourceCode, schema:Product)
+      or from other vocabularies (e.g. dcat:Dataset), so a record can state its domain or catalogue
+      types alongside the schema.org one. dcat:CatalogRecord is not one of them: a catalog
+      record is marked by schema:additionalType {"@id": "dcat:CatalogRecord"}, never by @type.
     type: array
+    # Items are open: the contains below makes schema:Dataset mandatory, and any other type
+    # may appear beside it.
     items:
       type: string
-      enum:
-      - schema:CreativeWork
-      - schema:SoftwareApplication
-      - schema:SoftwareSourceCode
-      - schema:Product
-      - schema:WebAPI
-      - schema:Dataset
-      - schema:DigitalDocument
-      - schema:Collection
-      - schema:ImageObject
-      - schema:DataCatalog
-      - schema:DefinedTermSet
-      - schema:MediaObject
     default: ['schema:Dataset']
     minItems: 1
     contains:
       const: schema:Dataset
+    not:
+      contains:
+        enum: ['dcat:CatalogRecord', 'http://www.w3.org/ns/dcat#CatalogRecord']
   'schema:name':
     type: string
     description: A descriptive name of a dataset (e.g., 'Snow depth in Northern Hemisphere'). The name
@@ -76,9 +104,8 @@ properties:
     description: identifiers for datatypes from other vocabularies (not schema.org) that apply to this
       metadata.
     type: array
-    minItems: 0
     items:
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: '../../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
   'schema:sameAs':
     description: Other identifiers for the dataset, as IRI references, literal strings,
       or structured identifiers using schema:PropertyValue.
@@ -101,38 +128,41 @@ properties:
     description: the language of the dataset content
   'schema:dateModified':
     type: string
-    description: ISO8601 formatted date (and optional time if relevant) when Dataset was last updated
+    description: ISO 8601 date (and optional time if relevant) when the Dataset was last updated; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
+    pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$'
   'schema:datePublished':
     type: string
-    description: ISO8601 formatted date (and optional time if relevant) when Dataset was made public.
+    description: ISO 8601 date (and optional time if relevant) when the Dataset was made public; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
+    pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$'
   'schema:conditionsOfAccess':
     description: 'text statement of conditions for use and access; if an online resource documents the
       restrictions or a URI is used to identify the conditions, recommend using schema:CreativeWork to
       provide a label (name) and an identifier (URI or URL). '
     type: array
-    minItems: 0
     items:
       anyOf:
       - type: string
       - description: "a reference to a resource defining conditions of Access"
         $ref: ../../../cdifDataType/objectReference/schema.yaml
       - $ref: '#/$defs/Reference'
+      - description: "an ODRL Offer stating the conditions as a machine-actionable policy (CDIF Access)"
+        $ref: ../../../odrlProperties/odrlOffer/schema.yaml
   'schema:license':
     description: 'legal statement of conditions for use and access; recommend using schema:CreativeWork
       to provide a label (name) for the license, and an identifier. Sources of license identifiers: https://opensource.org/licenses/,
       https://creativecommons.org/about/cclicenses/, https://spdx.org/licenses/, http://cor.esipfed.org/ont/earthcube/swl.
       If only a string is provided, it should be an identifier for the license, ideally a resolvable URI'
     type: array
-    minItems: 0
     items:
       anyOf:
       - type: string
-      - description: "a reference to a license defintion"
+      - description: "a reference to a license definition"
         $ref: ../../../cdifDataType/objectReference/schema.yaml
       - $ref: '#/$defs/Reference'
   'schema:url':
     type: string
     format: uri
+    pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
     description: Web Location of a page describing the dataset (landing page), typically providing links
       or instructions to get the actual resource content; analogous to dcat:accessURL. If a direct link
       is available to get the data, put in distribution/contentUrl
@@ -150,9 +180,7 @@ properties:
     type: array
     description: >-
       Links to related resources. schema:linkRelationship says how the target
-      relates to this resource. Defined by schemaorgProperties/linkRole since
-      2026-09-23; it was inline here, which is why schemaorgProperties/instrument
-      could not reuse it and defined the same property as a labeled link instead.
+      relates to this resource. Defined by schemaorgProperties/linkRole.
     items:
       $ref: '#/$defs/LinkRole'
   'schema:publishingPrinciples':
@@ -161,7 +189,6 @@ properties:
       or a URI is used to identify the conditions, recommend using schema:CreativeWork to provide a label
       (name) and an identifier (URI or URL).
     type: array
-    minItems: 0
     items:
       anyOf:
       - type: string
@@ -178,19 +205,29 @@ properties:
     items:
       $ref: '#/$defs/cdifConceptOrTermOrString'
   'schema:creator':
-    description: author or orginator of intellectual content of dataset. Uset the JSON-LD @list construct
-      to preserve author order. Use contributor with the Role property to specify other roles related
-      to creation or stewardship of the resource.
-    type: object
-    properties:
-      '@list':
-        type: array
-        items:
-          anyOf:
-          - description: "a identifier for an agent defined in this metadata, or externally; must be dereferenceable"
-            $ref: ../../../cdifDataType/objectReference/schema.yaml
-          - $ref: '#/$defs/Person'
-          - $ref: '#/$defs/Organization'
+    description: >-
+      Author or originator of the intellectual content of the dataset: one or more agents, each a
+      Person, an Organization or an @id reference. Either a JSON-LD @list object holding the agents
+      (use it when author order matters, since a plain JSON array is unordered in RDF) or a plain
+      array of agents. A single agent is still written as an array of one. Use contributor with the
+      Role property to specify other roles related to creation or stewardship of the resource.
+    # CDIF writes every x..* property as an array, so the two forms are the ordered @list and the
+    # plain array; both need one agent.
+    anyOf:
+    - type: object
+      properties:
+        '@list':
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/$defs/creatorAgent'
+      required:
+      - '@list'
+      additionalProperties: false
+    - type: array
+      minItems: 1
+      items:
+        $ref: '#/$defs/creatorAgent'
   'schema:contributor':
     description: other parties who played a role in production of dataset
     type: array
@@ -296,6 +333,13 @@ allOf:
     required:
     - schema:url
 $defs:
+  creatorAgent:
+    description: One creator of the dataset.
+    anyOf:
+    - description: "a identifier for an agent defined in this metadata, or externally; must be dereferenceable"
+      $ref: ../../../cdifDataType/objectReference/schema.yaml
+    - $ref: '#/$defs/Person'
+    - $ref: '#/$defs/Organization'
   LinkRole:
     $ref: ../../../schemaorgProperties/linkRole/schema.yaml
   cdifConceptOrTermOrString:

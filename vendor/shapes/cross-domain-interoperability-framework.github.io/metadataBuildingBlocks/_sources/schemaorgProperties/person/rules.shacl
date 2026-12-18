@@ -4,7 +4,6 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
 cdifd:CDIFPersonShape
@@ -19,12 +18,35 @@ cdifd:CDIFPersonShape
 			sh:message "a person should have an identifier that is a URI; use of ORCID is strongly encouraged" ; 
 			];
 		]
-		[sh:property cdifd:nameProperty ;]
+		[sh:property cdifd:personNameProperty ;]
 	);
-	
+	# The value check lives OUTSIDE the sh:or above: inside it, the datatype on
+	# schema:name runs only when name is the branch that satisfies the or, so a
+	# person with an identifier would pass with `schema:name: 42`. No minCount --
+	# presence is the or's business.
+	sh:property [
+		sh:path schema:name ;
+		sh:datatype xsd:string ;
+		sh:message "schema:name of a Person, if given, must be a string."
+	];
+
+	# A contact point that IS given must say how to make contact, as the schema
+	# requires: an IRI (e.g. mailto:), or a node with an
+	# e-mail address or a contact web page. No minCount -- presence stays the Info
+	# advisory in contactPointProperty. CDIFContactPointShape stays Info because it
+	# also reaches Organization contact points, which the schema does not constrain.
+	sh:property [
+		sh:path schema:contactPoint ;
+		sh:or (
+			[sh:nodeKind sh:IRI ]
+			[sh:property [ sh:path schema:email ; sh:minCount 1 ] ]
+			[sh:property [ sh:path schema:url ; sh:minCount 1 ] ]
+		) ;
+		sh:message "A Person's schema:contactPoint must be an IRI (e.g. mailto:) or give a schema:email or a schema:url."
+	];
 	sh:property cdifd:contactPointProperty ;
 	sh:property cdifd:affiliationProperty ;
-	sh:message "A person must have a name or an identifier provided; affiliation to an organization is recommended." 
+	sh:message "A person must have a non-empty schema:name or an identifier; a name that is present but empty does not satisfy this. Affiliation to an organization is recommended." 
 	.
 
 cdifd:CDIFContactPointShape
@@ -41,8 +63,9 @@ cdifd:CDIFContactPointShape
        sh:path schema:email ;
        sh:datatype xsd:string ;
        # REGEX for standard e-mail address format
-       sh:pattern "[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$" ;
-       sh:severity sh:Info ;
+       sh:pattern "^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$" ;
+       sh:flags "i" ;
+       sh:severity sh:Warning ;
        sh:message "a contact point e-mail address should be well formed" ;
     ] ;
     sh:property [
@@ -97,18 +120,17 @@ cdifd:affiliationProperty
         [sh:class  schema:Organization  ;]
         [sh:nodeKind sh:IRI ;] 
         );
-	sh:minCount 0 ;
 	sh:severity sh:Warning ;
     sh:message "Optional: an affiliation must have object schema:Organization" 
     .
 
-cdifd:nameProperty
+cdifd:personNameProperty
 # names must be a literal, .
     a sh:PropertyShape ;
     sh:path schema:name;
 	sh:minCount 1 ;
     sh:datatype xsd:string ;
-	sh:minLength 3 ;
+	sh:minLength 1 ;
 	# sh:severity sh:Warning ;
-    sh:message "a name for the person must be provided, and have a length of at least 3 characters." 
+    sh:message "a name for the person must be provided, and must not be empty." 
     .

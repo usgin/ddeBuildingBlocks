@@ -24,24 +24,26 @@ properties:
     - type: string
   'schema:alternateName':
     description: >-
-      other labels by which the person might be known. A list when there are
-      several; a single label may be a plain string, as JSON-LD framing writes a
-      one-item list.
+      other labels by which the person might be known, as an array of strings.
+    type: array
+    items:
+      type: string
+  'schema:affiliation':
+    description: >-
+      if affiliation is present, value must be a schema:Organization, or an
+      array of schema:Organization.
     anyOf:
-    - type: string
+    - $ref: ../organization/schema.yaml
     - type: array
       items:
-        type: string
-  'schema:affiliation':
-    $ref: ../organization/schema.yaml
-    description: if affiliation is present, value must be a schema:Organization.
+        $ref: ../organization/schema.yaml
   'schema:contactPoint':
     type: object
     description: >-
       An email address or a contact web page (a form, an issue tracker), or both;
       at least one is required. Schema.org also allows telephone and postal
       contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only
-      vcard:hasURL), so requiring email made such records invalid.
+      vcard:hasURL), so email is not required.
     properties:
       '@type':
         default: ['schema:ContactPoint']
@@ -53,9 +55,11 @@ properties:
         minItems: 1
       'schema:email':
         type: string
+        pattern: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
       'schema:url':
         type: string
         format: uri
+        pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
     required:
     - '@type'
     anyOf:

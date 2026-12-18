@@ -12,11 +12,7 @@ description: >-
   and wrapping it in a Role forces every consumer through an indirection to reach
   the thing itself.
 
-  Defined here as a block rather than inline in a profile (where it lived until
-  2026-09-23) so that more than one consumer can reuse it. While it was inline in
-  cdifCore, schemaorgProperties/instrument could not reach it and defined
-  schema:relatedLink as a labeled link instead -- the same property carrying two
-  different shapes depending on which node held it.
+  Defined here as a block rather than inline in a profile so that more than one consumer can reuse it.
 type: object
 properties:
   '@type':
@@ -33,14 +29,16 @@ properties:
       a plain string label. Required: a typed link whose relationship is unstated
       carries no more information than a bare URL, which is what
       schemaorgProperties/labeledLink is for.
-    default: 'missing'
     $ref: '#/$defs/cdifConceptOrTermOrString'
   schema:target:
     type: object
     description: >-
-      The entry point being linked to. Deliberately not sealed: real targets also
-      carry schema:httpMethod, schema:urlTemplate, schema:contentType and
-      domain-specific properties, and JSON-LD is open-world.
+      The entry point being linked to. It gives a schema:url, a schema:name, or
+      both: a target that is known only by a description, such as a cited work
+      with no web address, carries the name alone. Deliberately not sealed: real
+      targets also carry schema:httpMethod, schema:urlTemplate,
+      schema:contentType and domain-specific properties, and JSON-LD is
+      open-world.
     properties:
       '@type':
         default: ['schema:EntryPoint']
@@ -52,15 +50,27 @@ properties:
         minItems: 1
       schema:name:
         type: string
+        minLength: 1
       schema:url:
         type: string
         format: uri
+        pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
       schema:encodingFormat:
-        type: string
-        description: registered MIME types are expected
+        type: array
+        items:
+          type: string
+        description: registered MIME types are expected; an array of strings
+    required:
+    - '@type'
+    anyOf:
+    - required:
+      - schema:url
+    - required:
+      - schema:name
 required:
 - '@type'
 - schema:linkRelationship
+- schema:target
 $defs:
   cdifConceptOrTermOrString:
     $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml

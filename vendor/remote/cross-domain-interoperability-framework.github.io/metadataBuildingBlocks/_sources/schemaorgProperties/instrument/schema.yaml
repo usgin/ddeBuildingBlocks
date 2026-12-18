@@ -25,7 +25,7 @@ properties:
     items:
       type: string
     minItems: 1
-    description: Must include schema:Product. schema:Thing is allowed but no longer
+    description: Must include schema:Product. schema:Thing is allowed but not
       required -- Product is a subclass of Thing, so it adds nothing. May include
       additional types.
     contains:
@@ -35,11 +35,11 @@ properties:
       instrument type URI (e.g. wd:Q3099911 for Wikidata scientific instrument).
     type: array
     items:
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: '../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
     minItems: 1
   'schema:name':
     type: string
-    minLength: 3
+    minLength: 1
     description: Human-readable name for this instrument.
   'schema:description':
     type: string
@@ -49,9 +49,7 @@ properties:
       abbreviation.
     type: array
     items:
-      anyOf:
-      - type: string
-      - $ref: ../../cdifDataType/objectReference/schema.yaml
+      type: string
   'schema:identifier':
     description: Formal identifier(s) for this instrument. Use PropertyValue for
       structured identifiers (e.g. PIDINST, serial number, inventory number).
@@ -63,6 +61,7 @@ properties:
   'schema:url':
     type: string
     format: uri
+    pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
     description: Landing page URL for this instrument.
   'schema:manufacturer':
     description: Organization that manufactured this instrument.
@@ -90,10 +89,11 @@ properties:
     - '@type'
     - schema:name
   'schema:category':
-    description: Instrument type classification(s) from a controlled vocabulary.
+    description: Instrument type classification(s) from a controlled vocabulary, each a string,
+      an @id reference, a schema:DefinedTerm or an inline skos:Concept.
     type: array
     items:
-      $ref: '#/$defs/DefinedTerm'
+      $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
   'schema:owner':
     description: Organization that owns this instrument.
     $ref: '#/$defs/Organization'
@@ -138,8 +138,7 @@ properties:
     description: >-
       Links to related resources (manuals, datasheets, calibration records,
       related instruments), each naming how the target relates to the instrument.
-      Uses the same linkRole block as cdifCore; before 2026-09-23 this property
-      was a labeled link here and a LinkRole there.
+      Uses the same linkRole block as cdifCore.
     items:
       $ref: '#/$defs/LinkRole'
   'schema:subjectOf':
@@ -155,7 +154,8 @@ properties:
           type: string
       'schema:dateModified':
         type: string
-        description: Date this metadata record was last modified (ISO 8601).
+        description: Date this metadata record was last modified (ISO 8601; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z).
+        pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$'
       'schema:about':
         description: "Reference back to the instrument @id."
         $ref: ../../cdifDataType/objectReference/schema.yaml
@@ -172,16 +172,12 @@ required:
 - '@type'
 - schema:name
 $defs:
-  cdifConceptOrTermOrString:
-    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
   Identifier:
     $ref: ../identifier/schema.yaml
   Organization:
     $ref: ../organization/schema.yaml
   Person:
     $ref: ../person/schema.yaml
-  DefinedTerm:
-    $ref: ../definedTerm/schema.yaml
   AgentInRole:
     $ref: ../agentInRole/schema.yaml
   AdditionalProperty:
@@ -194,12 +190,6 @@ $defs:
       plan instrument, typed schema:PropertyValueSpecification; the default sits in
       schema:defaultValue. Contrast with AdditionalProperty (schema:PropertyValue),
       the concrete-value form carried by an analysis-event instrument.
-
-      Until 2026-10-09 this declared only '@type' and schema:name, so the description named
-      schema:defaultValue as the point of the shape while the schema did not declare it. The
-      object is open, so nothing failed -- 203 entries in geochemBuildingBlocks carried a
-      default that no schema described, and a placement path ending in schema:defaultValue
-      could not be told from a misspelling.
 
       A domain profile adds its own keys here (geochemBuildingBlocks carries ada:dataType and
       ada:fieldScope on every one of these entries). Those stay out of this block: it is a
@@ -229,10 +219,7 @@ $defs:
       'schema:value':
         description: >-
           A value fixed by the procedure, where the parameter is NOT overridable. Both keys
-          are declared because both occur: measured across the geochemBuildingBlocks corpus
-          on 2026-10-09, of 369 PropertyValueSpecification entries under schema:instrument,
-          203 carry schema:defaultValue and 166 carry schema:value. A specification that
-          pins a value rather than defaulting one is still a specification.
+          are declared because both occur. A specification that pins a value rather than defaulting one is still a specification.
       'schema:description':
         description: Guidance text for the parameter, e.g. shown beside a form control.
         type: string
@@ -250,8 +237,10 @@ $defs:
     $ref: ../linkRole/schema.yaml
   InstrumentComponent:
     type: object
-    description: A sub-component of an instrument system. Uses the same structure
-      as the parent instrument but without nesting (single level of hasPart).
+    description: A sub-component of an instrument system (for example a sensor, or
+      a sensing element within a sensor). Uses the same structure as the parent
+      instrument and may itself carry schema:hasPart, so component hierarchies nest
+      to any depth (instrument > sensor > sensing element ...).
     properties:
       '@type':
         type: array
@@ -269,7 +258,7 @@ $defs:
         type: string
       'schema:name':
         type: string
-        minLength: 3
+        minLength: 1
       'schema:description':
         type: string
       'schema:alternateName':
@@ -284,7 +273,7 @@ $defs:
         description: Component type classification.
         type: array
         items:
-          $ref: '#/$defs/cdifConceptOrTermOrString'
+          $ref: '../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
       'schema:additionalProperty':
         type: array
         items:
@@ -313,6 +302,16 @@ $defs:
             - $ref: '#/$defs/Identifier'
         required:
         - '@type'
+      'schema:hasPart':
+        type: array
+        description: >-
+          Nested sub-components, for example the sensing elements within a sensor.
+          Each item is an InstrumentComponent or an @id reference, so component
+          hierarchies nest to any depth (instrument > sensor > sensing element ...).
+        items:
+          anyOf:
+          - $ref: '#/$defs/InstrumentComponent'
+          - $ref: ../../cdifDataType/objectReference/schema.yaml
     required:
     - '@type'
     - schema:name

@@ -5,13 +5,11 @@
 @prefix schema:      <http://schema.org/>.
 @prefix cdifd:       <https://cdif.org/validation/0.1/shacl#> .
 @prefix prov:        <http://www.w3.org/ns/prov#>.
-@base <https://www.ogc.org/rules/template/> .
 
 
 cdifd:derivedFromProperty
 	a sh:NodeShape ;
     sh:targetObjectsOf prov:wasDerivedFrom ;
-    sh:filterShape [ sh:nodeKind sh:BlankNode ] ;
     sh:or (
         [sh:nodeKind sh:IRI ]
         [sh:datatype xsd:string ]

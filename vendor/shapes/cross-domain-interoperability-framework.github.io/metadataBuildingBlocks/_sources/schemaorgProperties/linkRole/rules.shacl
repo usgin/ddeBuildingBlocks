@@ -4,13 +4,10 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/> .
 @prefix cdifd:       <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
-# A LinkRole with no target says a relationship exists but not to what, which is
-# advisory rather than invalid: the JSON Schema does not require schema:target
-# either, and every instance in the corpus carries one, so this reports the
-# outlier without failing it.
+# A LinkRole names the relationship and the target, and the target gives its URL,
+# matching the JSON Schema.
 cdifd:CDIFLinkRoleShape
     a sh:NodeShape ;
     sh:targetClass schema:LinkRole ;
@@ -18,31 +15,43 @@ cdifd:CDIFLinkRoleShape
         a sh:PropertyShape ;
         sh:path schema:target ;
         sh:minCount 1 ;
-        sh:severity sh:Warning ;
-        sh:message "A schema:LinkRole should carry a schema:target naming what is linked to."
+        sh:message "A schema:LinkRole must carry a schema:target naming what is linked to."
+    ] ;
+    # What the target IS, kept apart from whether one is present (above). The
+    # schema requires a schema:EntryPoint object; before this, a target of 42
+    # satisfied the presence rule and nothing else looked at it.
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:target ;
+        sh:class schema:EntryPoint ;
+        sh:message "The schema:target of a schema:LinkRole must be a schema:EntryPoint."
     ] ;
     sh:property [
         a sh:PropertyShape ;
         sh:path schema:linkRelationship ;
         sh:minCount 1 ;
-        sh:severity sh:Warning ;
-        sh:message "A schema:LinkRole should carry a schema:linkRelationship saying how the target relates to the subject."
+        sh:message "A schema:LinkRole must carry a schema:linkRelationship saying how the target relates to the subject."
     ] .
 
 
 # An EntryPoint says where it points in one of two ways, and the corpus is split
 # almost evenly: 11 carry schema:url (a fixed address), 11 carry only
 # schema:urlTemplate (a parameterised one, the API-action pattern). Requiring
-# schema:url outright -- which the first version of this shape did, written from
-# the LinkRole examples alone -- failed every templated EntryPoint in three
-# composites. One of the two is required; neither alone is.
+# schema:url outright would fail every templated EntryPoint. One of the two is
+# required; neither alone is.
+#
+# A schema:name alone also satisfies this shape: a link target known only by a
+# description (a cited work with no web address) has no address to give. An
+# Action's target is still held to schema:urlTemplate by
+# schemaorgProperties/action, so this does not loosen a web service operation.
 cdifd:CDIFEntryPointShape
     a sh:NodeShape ;
     sh:targetClass schema:EntryPoint ;
-    sh:message "A schema:EntryPoint must say where it points: schema:url for a fixed address, or schema:urlTemplate for a parameterised one." ;
+    sh:message "A schema:EntryPoint must say what it points to: schema:url for a fixed address, schema:urlTemplate for a parameterised one, or at least a non-empty schema:name describing the target." ;
     sh:or (
         [ sh:property [ sh:path schema:url ; sh:minCount 1 ] ]
         [ sh:property [ sh:path schema:urlTemplate ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:minLength 1 ] ]
     ) ;
     # Applies only when schema:url is present -- no minCount here. Besides http(s),
     # the download protocols data archives use: ftp(s) (NCBI GEO, PRIDE, LASP), sftp,
@@ -54,3 +63,18 @@ cdifd:CDIFEntryPointShape
         sh:pattern "^(https?|ftps?|sftp|s3|gs)://[^\\s]+$" ;
         sh:message "If a schema:EntryPoint carries schema:url, it must be an http(s), ftp(s), sftp, s3 or gs URL."
     ] .
+
+cdifd:linkRoleTargetUrlShape
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            SELECT DISTINCT ?this WHERE { ?role a schema:LinkRole ; schema:target ?this . }
+        """ ;
+    ] ;
+    sh:message "The schema:target of a schema:LinkRole must give a schema:url or a non-empty schema:name." ;
+    sh:or (
+        [ sh:property [ sh:path schema:url ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:minLength 1 ] ]
+    ) .

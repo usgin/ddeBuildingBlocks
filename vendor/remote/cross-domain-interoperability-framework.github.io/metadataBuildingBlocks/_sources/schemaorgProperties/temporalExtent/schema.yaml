@@ -12,6 +12,12 @@ properties:
       free text description of the temporal extent. Declared here rather than in
       one interval form so that any object form below may carry it; the plain
       ISO 8601 string form cannot.
+  # Also declared here so a named era given beside numeric or calendar bounds is
+  # still checked: one matching form below is enough, and those forms are open.
+  'time:intervalStartedBy':
+    $ref: ../../cdifDataType/objectReference/schema.yaml
+  'time:intervalFinishedBy':
+    $ref: ../../cdifDataType/objectReference/schema.yaml
 anyOf:
 - type: object
   description: a w3c time proper interval with bounds that are named time ordinal eras with identifier,
@@ -26,15 +32,19 @@ anyOf:
         const: time:ProperInterval
       minItems: 1
     'time:intervalStartedBy':
-      type: string
-      format: uri
-      description: "identifier for a named time ordinal era that is older bound of time interval, e.g.\
-        \ 'isc:LowerDevonian' "
+      $ref: ../../cdifDataType/objectReference/schema.yaml
+      description: "reference to the named time ordinal era that is the older bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}"
     'time:intervalFinishedBy':
-      type: string
-      format: uri
-      description: "identifier for a named time ordinal era that is younger bound of time interval, e.g.\
-        \ 'isc:LowerDevonian' "
+      $ref: ../../cdifDataType/objectReference/schema.yaml
+      description: "reference to the named time ordinal era that is the younger bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}"
+    # Optional beside a named era. Declared so a malformed bound is rejected: this
+    # form is open, so an undeclared property is never looked at.
+    'time:hasBeginning':
+      $ref: '#/$defs/instant_type'
+    'time:hasEnd':
+      $ref: '#/$defs/instant_type'
+  required:
+  - '@type'
   anyOf:
   - required:
     - 'time:intervalStartedBy'
@@ -56,7 +66,9 @@ anyOf:
       - time
       - schema
       additionalProperties: true
-      description: Must exactly match the specified @context object.
+      description: >-
+        Optional. If given, must bind time to http://www.w3.org/2006/time# and schema to
+        http://schema.org/; other prefixes may also be declared.
     '@type':
       default: ['time:ProperInterval']
       type: array
@@ -66,33 +78,11 @@ anyOf:
         const: time:ProperInterval
       minItems: 1
     'time:hasBeginning':
-      type: object
-      properties:
-        '@type':
-          type: array
-          items:
-            type: string
-          contains:
-            const: time:Instant
-          minItems: 1
-        'time:inTimePosition':
-          $ref: '#/$defs/timePosition_type'
-      required:
-      - 'time:inTimePosition'
+      $ref: '#/$defs/numericInstant_type'
     'time:hasEnd':
-      type: object
-      properties:
-        '@type':
-          type: array
-          items:
-            type: string
-          contains:
-            const: time:Instant
-          minItems: 1
-        'time:inTimePosition':
-          $ref: '#/$defs/timePosition_type'
-      required:
-      - 'time:inTimePosition'
+      $ref: '#/$defs/numericInstant_type'
+  required:
+  - '@type'
   anyOf:
   - required:
     - 'time:hasBeginning'
@@ -128,6 +118,25 @@ anyOf:
   description: Simple ISO8601 encoding of calendar date, dateTime, or time interval with calendar date
     bounds
 $defs:
+  instant_type:
+    anyOf:
+    - $ref: '#/$defs/numericInstant_type'
+    - $ref: '#/$defs/calendarInstant_type'
+  numericInstant_type:
+    type: object
+    properties:
+      '@type':
+        type: array
+        items:
+          type: string
+        contains:
+          const: time:Instant
+        minItems: 1
+      'time:inTimePosition':
+        $ref: '#/$defs/timePosition_type'
+    required:
+    - '@type'
+    - 'time:inTimePosition'
   calendarInstant_type:
     type: object
     properties:
@@ -158,9 +167,15 @@ $defs:
           const: time:TimePosition
         minItems: 1
       'time:hasTRS':
-        type: string
-        description: identifier for a temporal reference system; default is million years before prsent
-          as a decimal number
+        description: >-
+          identifier for a temporal reference system, as a URI string or an object reference
+          ({"@id": ...}), matching the SHACL rule and the guide; default is
+          million years before present as a decimal number
+        anyOf:
+        - type: string
+          format: uri
+          pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
+        - $ref: '../../cdifDataType/objectReference/schema.yaml'
         default: http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
       'time:numericPosition':
         type: number

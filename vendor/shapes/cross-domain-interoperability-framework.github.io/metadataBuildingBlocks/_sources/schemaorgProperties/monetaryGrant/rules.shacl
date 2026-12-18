@@ -4,10 +4,10 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
-# JSON schema requires anyOf: [funder, identifier, name, description].
-# A MonetaryGrant is valid if it has at least one of these four properties.
+# JSON schema requires anyOf: [funder, identifier, name].
+# A MonetaryGrant is valid if it has at least one of these three properties. A
+# description alone identifies nothing.
 cdifd:fundingShape
     a sh:NodeShape ;
     sh:targetClass schema:MonetaryGrant;
@@ -50,14 +50,21 @@ cdifd:fundingShape
             ];
         ]
         [sh:property cdifd:grantNameProperty ;]
-        [sh:property [
-            sh:path schema:description;
-            sh:minCount 1 ;
-            sh:datatype xsd:string ;
-            ];
-        ]
     );
-    sh:message "Funding for creation or maintenance of the resource can be acknowledged using schema:MonetaryGrant with at least one of: a funder, an identifier, a name, or a description.";
+    sh:message "Funding for creation or maintenance of the resource can be acknowledged using schema:MonetaryGrant with at least one of: a funder, an identifier, or a name. A description alone is not enough.";
+    # Value checks OUTSIDE the sh:or above: inside it, a datatype runs only on the
+    # branch that decides the or, so a grant with a funder would pass with
+    # `schema:name: 42`. No minCount -- presence is the or's business.
+    sh:property [
+        sh:path schema:name ;
+        sh:datatype xsd:string ;
+        sh:message "schema:name (title) of a schema:MonetaryGrant, if given, must be a string." ;
+    ] ;
+    sh:property [
+        sh:path schema:description ;
+        sh:datatype xsd:string ;
+        sh:message "schema:description of a schema:MonetaryGrant, if given, must be a string." ;
+    ] ;
     .
 
 cdifd:grantNameProperty
@@ -66,6 +73,6 @@ cdifd:grantNameProperty
     sh:path schema:name;
 	sh:minCount 1 ;
     sh:datatype xsd:string ;
-	sh:minLength 3 ;
-    sh:message "a title for the grant must be provided, and have a length of at least 3 characters."
+	sh:minLength 1 ;
+    sh:message "a title for the grant must be provided, and must not be empty."
     .

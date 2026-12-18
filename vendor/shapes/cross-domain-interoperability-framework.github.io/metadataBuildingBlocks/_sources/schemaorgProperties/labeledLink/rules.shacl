@@ -7,87 +7,132 @@
 @prefix dcterms:     <http://purl.org/dc/terms/> .
 @prefix dcat:        <http://www.w3.org/ns/dcat#> .
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
 # A CreativeWork's url accepts the schemes CDIFEntryPointShape (linkRole) accepts,
 # not only http(s): a citation or source is often a download location, such as the
 # 1000 Genomes data collections on ftp://, NCBI GEO on ftp:// or a cloud bucket on
 # s3:// or gs://. derivedFrom's CreativeWork branch uses the same pattern.
+#
+# Presence and value are two shapes, each selected by what makes it true. Presence is
+# not asked of every node typed schema:CreativeWork: an intermediate provenance
+# result typed CreativeWork may have no web location, and a catalog record or dataset
+# may also declare CreativeWork.
+#
+# Presence follows the JSON Schema, which requires schema:url of a CreativeWork only
+# in the slots that $ref this block: the CreativeWork-typed values of the properties
+# listed in the target. A value of those properties that is a string, a bare {@id}
+# reference or another class is not selected. A Warning. The list is the reverse-$ref
+# set of labeledLink: cdifCore (license, conditionsOfAccess, publishingPrinciples,
+# and prov:wasDerivedFrom through derivedFrom), webAPI and cdifOpenApi
+# (documentation, termsOfService, spdx:license), cdifRepresentedVariable
+# (cdif:externalDefinition), variableMeasured (schema:url). A new slot that $refs
+# labeledLink must be added here.
 cdifd:CDIFLabeledLinkShape
     a sh:NodeShape ;
-    sh:targetClass schema:CreativeWork ;
-	sh:property [
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            PREFIX spdx: <http://spdx.org/rdf/terms#>
+            PREFIX cdif: <https://w3id.org/cdif/>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT DISTINCT ?this WHERE {
+                ?s (schema:license|schema:conditionsOfAccess|schema:publishingPrinciples
+                    |schema:documentation|schema:termsOfService|spdx:license
+                    |cdif:externalDefinition|prov:wasDerivedFrom|schema:url) ?this .
+                ?this a schema:CreativeWork .
+            }
+        """ ;
+    ] ;
+    sh:property [
         sh:path schema:url ;
         sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "A labeled link (a schema:CreativeWork given as a licence, terms of service, documentation, publishing principles, conditions of access, external definition or source) should have a schema:url."
+        ]
+        .
+
+# The url's form, wherever a CreativeWork carries one. Selected by class on purpose:
+# it says nothing about a node with no url, so it cannot over-reach, and it keeps the
+# block's own standalone examples checked.
+cdifd:CDIFLabeledLinkUrlValueShape
+    a sh:NodeShape ;
+    sh:targetClass schema:CreativeWork ;
+    sh:property [
+        sh:path schema:url ;
         sh:datatype xsd:string ;
-        # sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$";
         sh:pattern "^(https?|ftps?|sftp|s3|gs)://[^\\s]+$" ;
-        sh:message "schema:url must be an http(s), ftp(s), sftp, s3 or gs URL. Whether it resolves is not tested."
-        ] 
+        sh:severity sh:Warning ;
+        sh:message "A schema:CreativeWork's schema:url should be an http(s), ftp(s), sftp, s3 or gs URL. Whether it resolves is not tested."
+        ]
         .
 
 # ============================================================
 # Relation surface (dcat:Relationship targeting)
 # ============================================================
 #
-# Moved here from cdifDataType/cdifReference when that block was folded into
-# this one (2026-09-23). The shape targets dcat:Relationship as a CLASS, so it
-# applies to any node declaring that type and is indifferent to which block the
-# node's schema came from -- but rules.shacl travels with the $ref graph, so
-# leaving it in a retired directory would have removed it from every consumer's
-# bundle silently, with no rule left to fire and nothing to say so.
+# The shape targets dcat:Relationship as a CLASS, so it applies to any node
+# declaring that type and is indifferent to which block the node's schema came from.
 #
-# schema:url is NOT restated here, as of 2026-10-01. It used to be, on the
-# reasoning that "a schema-valid relation always carries both co-types" -- true
-# only while the JSON Schema required contains: schema:CreativeWork on every node
-# reaching this block. It no longer does: @type is now an anyOf over
-# schema:CreativeWork and dcat:Relationship, so a bare DCAT relation is
-# schema-valid and the premise is gone.
+# schema:url is NOT restated here. Because the shape targets a class, it also
+# selects a relation in a graph that only reuses DCAT (a dcat:qualifiedRelation
+# value in a DCAT catalogue), and dcat:Relationship has no schema:url: it carries
+# dcat:hadRole and dcterms:relation. Asking every Relationship for one would raise a
+# Violation on correct DCAT.
 #
-# Keeping it made this shape demand a schema.org property of a canonical DCAT
-# class that has no such property. dcat:Relationship carries dcat:hadRole and
-# dcterms:relation; schema:url is the presentation URL of a CreativeWork, which a
-# Relationship is not. Reported from outside by a PSDI validator whose DCAT
-# catalogue mirrors the DCAT-3 spec examples
-# (profile-core#16) -- the shape raised a Violation on nodes that are correct DCAT,
-# and CDIF's own corpus could not have caught it because every example here
-# declares both co-types.
-#
-# The url requirement is unchanged for anything that IS a CreativeWork:
-# CDIFLabeledLinkShape above targets schema:CreativeWork and requires it there, so
-# CDIF's own relation examples -- which declare both types -- still need one. What
-# changed is only that being a dcat:Relationship no longer implies it.
-#
-# This finishes 412782113, which removed the unsatisfiable dcat:Relationship
-# co-type mandate from the schema and claimed "Schema and SHACL now agree". They
-# agreed for the case it tested, a labeled link no longer forced to be a
-# Relationship. They did not agree for the reverse: the schema stopped mentioning
-# dcat:Relationship while this shape went on targeting it as a class.
+# The JSON Schema requires schema:CreativeWork and schema:url of every labeled link.
+# CDIFLabeledLinkTypeShape below says the same in SHACL, selected by slot so that it
+# does not reach a Relationship anywhere else.
+
+# A dcat:Relationship given as the value of a labeled-link slot must also be a
+# schema:CreativeWork, as the JSON Schema requires (schema.yaml: @type contains
+# schema:CreativeWork). Selected by the slot properties of CDIFLabeledLinkShape plus
+# the type, never by the type alone. A Warning, like the url rule above: the slot
+# shapes that own these properties (cdifCore's rightsProperty, derivedFrom, webAPI)
+# already raise their own finding for a value that is not a string, an IRI or a
+# CreativeWork, and this one names the cause.
+cdifd:CDIFLabeledLinkTypeShape
+    a sh:NodeShape ;
+    sh:severity sh:Warning ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            PREFIX spdx: <http://spdx.org/rdf/terms#>
+            PREFIX cdif: <https://w3id.org/cdif/>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            PREFIX dcat: <http://www.w3.org/ns/dcat#>
+            SELECT DISTINCT ?this WHERE {
+                ?s (schema:license|schema:conditionsOfAccess|schema:publishingPrinciples
+                    |schema:documentation|schema:termsOfService|spdx:license
+                    |cdif:externalDefinition|prov:wasDerivedFrom|schema:url) ?this .
+                ?this a dcat:Relationship .
+            }
+        """ ;
+    ] ;
+    sh:class schema:CreativeWork ;
+    sh:message "A dcat:Relationship used as a labeled link (a licence, terms of service, documentation, publishing principles, conditions of access, external definition or source) must also be typed schema:CreativeWork and carry a schema:url."
+    .
 
 cdifd:CDIFRelationShape
     a sh:NodeShape ;
     sh:targetClass dcat:Relationship ;
-    sh:message "On a dcat:Relationship, dcterms:relation names the related resource and dcat:hadRole (a skos:Concept) classifies the relation. A Relationship that also declares schema:CreativeWork is a labeled link as well, and CDIFLabeledLinkShape requires its schema:url." ;
+    sh:message "On a dcat:Relationship, dcterms:relation names the related resource and dcat:hadRole (a skos:Concept) classifies the relation. Used as a CDIF labeled link, a Relationship must also declare schema:CreativeWork, and CDIFLabeledLinkShape asks for its schema:url." ;
 
     sh:property [
         a sh:PropertyShape ;
-        # sh:class skos:Concept alone until 2026-10-01, which accepted ONE of the
-        # five forms the JSON Schema permits. Measured that day: of bare string,
-        # sealed @id reference, schema:DefinedTerm, skos:Concept and dcat:Role, the
-        # SHACL accepted only skos:Concept and warned on the other four. The PSDI
-        # report that prompted this (profile-core#16) happened to use the one form
-        # that passed, so the gap was wider than the report showed.
+        # The five forms the JSON Schema permits: bare string, sealed @id reference,
+        # schema:DefinedTerm, skos:Concept and dcat:Role.
         #
-        # dcat:Role is DCAT's declared range (dcat.ttl: rdfs:range dcat:Role) and it
-        # warned, because dcat:Role rdfs:subClassOf skos:Concept lives in dcat.ttl
-        # rather than in the data and pyshacl does no RDFS inference here. A
-        # subclass axiom nobody loads constrains nothing.
+        # dcat:Role is DCAT's declared range (dcat.ttl: rdfs:range dcat:Role) and
+        # has its own branch, because dcat:Role rdfs:subClassOf skos:Concept lives
+        # in dcat.ttl rather than in the data and pyshacl does no RDFS inference
+        # here. A subclass axiom nobody loads constrains nothing.
         #
         # The nodeKind sh:IRI branch is load-bearing: cdifConceptOrTermOrString
         # permits a sealed {@id} with no @type at all, and sh:class cannot match an
-        # untyped node. Without it the JSON Schema would again be looser than this
-        # shape, which is the asymmetry being closed.
+        # untyped node. Without it the JSON Schema would be looser than this shape.
         sh:path dcat:hadRole ;
         sh:or (
             [ sh:class dcat:Role ]
@@ -107,13 +152,6 @@ cdifd:CDIFRelationShape
         # the 13 properties it restricts to non-literal values; dcat.ttl does not
         # constrain it at all. So accepting both is the specification's position,
         # and requiring either alone is stricter than it.
-        #
-        # sh:datatype xsd:string until 2026-10-01, which rejected the @id form and
-        # made the message below untrue: it fired "must be a syntactically valid
-        # URI" against <http://metadata.psdi.ac.uk/...>, a perfectly valid URI,
-        # because the datatype check wanted a literal. The rule tested something
-        # other than what it said, which is how it was found from outside
-        # (profile-core#16) rather than here.
         sh:path dcterms:relation ;
         sh:maxCount 1 ;
         sh:or (

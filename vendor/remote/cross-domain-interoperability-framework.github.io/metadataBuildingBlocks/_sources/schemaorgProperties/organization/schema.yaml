@@ -4,42 +4,30 @@ properties:
   '@id':
     type: string
   '@type':
+    description: >-
+      Must include schema:Organization. Other type tokens may sit beside it, for example a
+      more specific kind of organization such as schema:FundingAgency, schema:Consortium or
+      schema:ResearchOrganization; that kind may be given in schema:additionalType instead.
     default: ['schema:Organization']
     type: array
     items:
-      anyOf:
-      - type: string
-        enum:
-        - schema:Organization
-        - schema:FundingAgency
-        - schema:Consortium
-        - schema:Corporation
-        - schema:EducationalOrganization
-        - schema:FundingScheme
-        - schema:GovernmentOrganization
-        - schema:NGO
-        - schema:Project
-        - schema:ResearchOrganization
+      type: string
     contains:
       const: schema:Organization
     minItems: 1
   schema:additionalType:
     type: array
     items:
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: '../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
   'schema:name':
     type: string
     description: string label for organization that is meaningful for human users
   'schema:alternateName':
     description: >-
-      other labels by which the organization might be known. A list when there are
-      several; a single label may be a plain string, as JSON-LD framing writes a
-      one-item list.
-    anyOf:
-    - type: string
-    - type: array
-      items:
-        type: string
+      other labels by which the organization might be known, as an array of strings.
+    type: array
+    items:
+      type: string
   'schema:description':
     type: string
     description: additional information about the agent or their relation to the described resource
@@ -63,6 +51,3 @@ allOf:
     - schema:name
   - required:
     - schema:identifier
-$defs:
-  cdifConceptOrTermOrString:
-    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml

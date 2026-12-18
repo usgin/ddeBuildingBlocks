@@ -3,128 +3,56 @@ $schema: https://json-schema.org/draft/2020-12/schema
 type: object
 title: Tabular Data Type
 description: Tabular data type aligned with CDIF 2026 schema using DDI-CDI and CSVW properties. Typed
-  as cdi:TabularTextDataSet.
+  as cdi:TabularTextDataSet. The layout properties (delimiter, header, quoting, skips, directions,
+  trim, ...) are cdifTabularTextDataSet's, composed by allOf; this block adds the @type, the
+  per-field mappings and the row/column counts. The delimited-xor-fixed-width rule is
+  cdifTabularTextDataSet's too.
+# The layout properties are composed from cdifTabularTextDataSet rather than restated here,
+# so the manifest path and the data description path share one definition.
+allOf:
+- $ref: ../../cdifDataType/cdifTabularTextDataSet/schema.yaml
 properties:
   '@type':
     type: array
     items:
       type: string
     minItems: 2
-    allOf:
-    - contains:
-        const: cdi:TabularTextDataSet
-  cdi:arrayBase:
-    type: integer
-  cdi:commentPrefix:
-    type: string
-    description: Character(s) that mark a line as a comment.
-  cdi:delimiter:
-    type: string
-    description: Field delimiter (e.g., "," or tab).
-  cdi:hasHeader:
-    type: boolean
-    default: true
-  cdi:headerRowCount:
-    type: integer
-    default: 1
-  cdi:isDelimited:
-    type: boolean
-    description: Schema constraint is that one of {'isDelimited','isFixedWidth'} must be present with
-      a True value; the other one may be present or omitted, but if present must have a false value.
-  cdi:isFixedWidth:
-    type: boolean
-  cdi:lineTerminator:
-    type: array
-    items:
-      type: string
-    description: Allowed line terminators, in order (default [CRLF, LF]).
-
-  cdi:quoteCharacter:
-    type: string
-    default: '"'
-  cdi:skipBlankRows:
-    type: boolean
-    default: false
-  cdi:skipDataColumns:
-    type: integer
-    default: 0
-  cdi:skipInitialSpace:
-    type: boolean
-    default: true
-  cdi:skipRows:
-    type: integer
-    default: 0
-  cdi:escapeCharacter:
-    type: string
-    description: The character used to escape special characters in the data. From DDI-CDI
-      PhysicalSegmentLayout.escapeCharacter.
-  cdi:headerIsCaseSensitive:
-    type: boolean
-    default: false
-    description: Whether column header names are case-sensitive. From DDI-CDI
-      PhysicalSegmentLayout.headerIsCaseSensitive.
-  cdi:treatConsecutiveDelimitersAsOne:
-    type: boolean
-    default: false
-    description: Whether consecutive delimiters should be treated as a single delimiter. From DDI-CDI
-      PhysicalSegmentLayout.treatConsecutiveDelimitersAsOne.
-  cdi:tableDirection:
-    type: string
-    default: Auto
-    enum:
-    - Auto
-    - Ltr
-    - Rtl
-    description: Direction in which columns are arranged in each row (DDI-CDI
-      TabularTextDataSet.tableDirection, TableDirectionValues enumeration).
-  cdi:textDirection:
-    type: string
-    enum:
-    - Auto
-    - Inherit
-    - Ltr
-    - Rtl
-    description: Reading order of text within cells (DDI-CDI TabularTextDataSet.textDirection,
-      TextDirectionValues enumeration).
-  cdi:trim:
-    type: string
-    enum:
-    - Both
-    - End
-    - Neither
-    - Start
-    description: Which spaces to remove from a data value (DDI-CDI TabularTextDataSet.trim,
-      TrimValues enumeration).
+    contains:
+      const: cdi:TabularTextDataSet
   cdif:hasPhysicalMapping:
     type: array
-    description: Links variables to their physical representation in this dataset.
+    description: Links variables to their physical representation in this dataset. An item
+      typed cdif:TextMapping or cdif:LocatorMapping is also held to that specialization.
     items:
-      $ref: ../../cdifDataType/cdifPhysicalMapping/schema.yaml
+      allOf:
+      - $ref: ../../cdifDataType/cdifPhysicalMapping/schema.yaml
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              contains:
+                const: 'cdif:TextMapping'
+        then:
+          $ref: ../../cdifDataType/cdifTextMapping/schema.yaml
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              contains:
+                const: 'cdif:LocatorMapping'
+        then:
+          $ref: ../../cdifDataType/cdifLocatorMapping/schema.yaml
   'schema:additionalProperty':
     description: Soft-typed extension properties. The row and column counts live here rather than
       as bare properties, so that each carries a schema:propertyID identifying the concept it
       quantifies - DDI Discovery caseQuantity for the row count and variableQuantity for the
-      column count. As bare unprefixed `countRows`/`countColumns` they were the only two
-      properties on this class with no namespace and no definition, so nothing said what they
-      meant or tied them to a vocabulary.
+      column count.
     type: array
     items:
       $ref: '#/$defs/AdditionalProperty'
-oneOf:
-- properties:
-    cdi:isDelimited:
-      const: true
-    cdi:isFixedWidth:
-      const: false
-  required:
-  - cdi:isDelimited
-- properties:
-    cdi:isDelimited:
-      const: false
-    cdi:isFixedWidth:
-      const: true
-  required:
-  - cdi:isFixedWidth
+# The delimited-xor-fixed-width rule is in cdifTabularTextDataSet, which this
+# block composes, so it binds on the data description path too. It arrives here
+# through the allOf above.
 required:
 - '@type'
 - 'cdif:hasPhysicalMapping'

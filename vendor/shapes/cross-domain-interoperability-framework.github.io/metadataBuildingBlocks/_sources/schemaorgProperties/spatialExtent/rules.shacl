@@ -3,11 +3,14 @@
 @prefix sh:          <http://www.w3.org/ns/shacl#> .
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
+@prefix skos:        <http://www.w3.org/2004/02/skos/core#> .
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
+@prefix geosparql:   <http://www.opengis.net/ont/geosparql#> .
+@prefix sf:          <http://www.opengis.net/ont/sf#> .
 
 
-cdifd:spatialExtentProperty
+# A Place must be identified one of four ways.
+cdifd:spatialPlaceShape
     a sh:NodeShape ;
     sh:targetClass schema:Place ;
     sh:or (
@@ -25,9 +28,13 @@ cdifd:spatialExtentProperty
         [
             sh:property [
                 sh:path schema:name ;
+                # The shared vocabulary union: a string, a
+                # DefinedTerm, an IRI reference or an inline skos:Concept.
                 sh:or (
                     [ sh:datatype xsd:string ]
-                    [ sh:node cdifd:CDIFDefinedTermShape ]
+                    [ sh:node cdifd:spatialExtentDefinedTermShape ]
+                    [ sh:nodeKind sh:IRI ]
+                    [ sh:class skos:Concept ]
                 ) ;
                 sh:minCount 1 ;
             ]
@@ -42,10 +49,55 @@ cdifd:spatialExtentProperty
                 sh:minCount 1 ;
             ]
         ]
+        # The fourth way the JSON Schema's anyOf identifies a Place: a WKT geometry
+        # alone. The geometry's own content is checked by cdifd:geometryWktShape
+        # below.
+        [
+            sh:property [
+                sh:path geosparql:hasGeometry ;
+                sh:minCount 1 ;
+            ]
+        ]
     );
-    sh:message "Recommended: provide a spatial coverage description if applicable using schema:Place, identified by a place name, an identifier, point location(s) (GeoCoordinates), or GeoShape (bounding box, line profile location, or polygon)." ;
+    sh:message "Recommended: provide a spatial coverage description if applicable using schema:Place, identified by a place name, an identifier, point location(s) (GeoCoordinates), a GeoShape box or line, or a geosparql:hasGeometry WKT geometry." ;
+    sh:severity sh:Warning ;
     .
     
+# A geosparql geometry. Selected as the object of geosparql:hasGeometry, which
+# does not read the properties under test. The schema requires geosparql:asWKT of
+# a geometry, so presence is a Violation.
+#
+# The datatype check is a Warning on purpose. A JSON-LD value object's @type must
+# be ONE string, "@type": "geosparql:wktLiteral". An array,
+# ["geosparql:wktLiteral"], is invalid JSON-LD: pyld happens to take the first
+# member, but rdflib (and so the OGC postprocessor) mints the datatype IRI
+# <['geosparql:wktLiteral']>, a literal no GeoSPARQL consumer can read. The schema
+# accepts both forms; this warning is what tells a record using the array that its
+# geometry is unusable as RDF.
+cdifd:geometryWktShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf geosparql:hasGeometry ;
+    sh:property [
+        sh:path geosparql:asWKT ;
+        sh:minCount 1 ;
+        sh:message "A geosparql:hasGeometry geometry must carry a geosparql:asWKT value." ;
+    ] ;
+    sh:property [
+        sh:path geosparql:asWKT ;
+        sh:datatype geosparql:wktLiteral ;
+        sh:severity sh:Warning ;
+        sh:message "geosparql:asWKT should be a geosparql:wktLiteral: write it as {\"@type\": \"geosparql:wktLiteral\", \"@value\": \"...\"}, with @type a single string. An array @type does not produce a wktLiteral in RDF." ;
+    ];
+    # The schema requires exactly one of these.
+    sh:property [
+        sh:path rdf:type ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( sf:Point sf:LineString sf:Polygon sf:MultiPoint sf:MultiLineString
+                sf:MultiPolygon sf:GeometryCollection ) ;
+        sh:message "A geometry must be typed with exactly one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection." ;
+    ] .
+
 cdifd:geoCoordinatesNode
 	a sh:NodeShape ;
     sh:targetClass schema:GeoCoordinates ;
@@ -75,7 +127,7 @@ cdifd:geoShapeNode
 		]
 .	
 
-cdifd:CDIFDefinedTermShape
+cdifd:spatialExtentDefinedTermShape
     a sh:NodeShape ;
     sh:targetClass schema:DefinedTerm ;
 	sh:or (
@@ -111,16 +163,68 @@ cdifd:CDIFDefinedTermShape
 		]
 		[sh:property cdifd:termLabelProperty ;]
 	);
-	sh:message "A Term must have a name (label) or an identifier. It should have both!." 
+	sh:message "A DefinedTerm must have either a non-empty schema:name or a schema:identifier -- ideally both. A schema:name that is present but empty does not satisfy this." 
 	.
 	
+# Value checks for a DefinedTerm, OUTSIDE the identification sh:or above. Inside
+# it, a value rule runs only on the branch that decides the or, so a term with a
+# usable identifier would pass with `schema:name: 42`, and one with a name with
+# an identifier of any type. No minCount: presence is the or's business.
+# Declared BYTE-IDENTICALLY in agentInRole/rules.shacl and
+# spatialExtent/rules.shacl, so a bundle carrying both merges it into one shape
+# and reports each finding once. Change both or rename one.
+cdifd:definedTermValueShape
+    a sh:NodeShape ;
+    sh:targetClass schema:DefinedTerm ;
+    sh:property [
+        sh:path schema:name ;
+        sh:datatype xsd:string ;
+        sh:message "schema:name (label) of a DefinedTerm, if given, must be a string."
+    ] ;
+    sh:property [
+        sh:path schema:identifier ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:class schema:PropertyValue ]
+        ) ;
+        sh:message "schema:identifier of a DefinedTerm, if given, must be a string or a schema:PropertyValue."
+    ] .
+
 cdifd:termLabelProperty
 # names must be a literal, .
     a sh:PropertyShape ;
         sh:path schema:name;
     	sh:minCount 1 ;
         sh:datatype xsd:string ;
-    	sh:minLength 3 ;
+    	sh:minLength 1 ;
     	# sh:severity sh:Warning ;
-        sh:message "a label (schema:name) for the term must be provided, and must have at least 3 characters" 
+        sh:message "a label (schema:name) for the term must be provided, and must not be empty" 
     .
+
+# R-DISC-05 to R-DISC-11: the WKT string starts with the keyword for its declared
+# type, after an optional <CRS IRI>.
+cdifd:geometryWktKeywordShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf geosparql:hasGeometry ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The geosparql:asWKT string does not start with the keyword for the geometry's sf: type." ;
+        sh:select """
+            PREFIX sf: <http://www.opengis.net/ont/sf#>
+            PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+            SELECT $this WHERE {
+                $this a ?type ; geosparql:asWKT ?wkt .
+                BIND(UCASE(REPLACE(STR(?wkt), "^[^A-Za-z<]*(<[^>]*>)?[^A-Za-z]*", "")) AS ?body)
+                FILTER(
+                    (?type = sf:Point && !STRSTARTS(?body, "POINT")) ||
+                    (?type = sf:LineString && !STRSTARTS(?body, "LINESTRING")) ||
+                    (?type = sf:Polygon && !STRSTARTS(?body, "POLYGON")) ||
+                    (?type = sf:MultiPoint && !STRSTARTS(?body, "MULTIPOINT")) ||
+                    (?type = sf:MultiLineString && !STRSTARTS(?body, "MULTILINESTRING")) ||
+                    (?type = sf:MultiPolygon && !STRSTARTS(?body, "MULTIPOLYGON")) ||
+                    (?type = sf:GeometryCollection && !STRSTARTS(?body, "GEOMETRYCOLLECTION"))
+                )
+            }
+        """ ;
+    ] .

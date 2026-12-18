@@ -16,37 +16,42 @@ properties:
       type,laboratory classification, feature type).
     type: array
     items:
-      # string | {@id} | DefinedTerm | cdif:Concept, via the shared union. This was
-      # three branches written out here; the union is a superset of them, so nothing
-      # that validated before stops validating.
+      # string | {@id} | DefinedTerm | cdif:Concept, via the shared union.
       #
       # The bare {@id} branch is the one worth knowing about: it is how CDIF writes a
       # controlled-vocabulary classification everywhere else, and xasInstrument and
       # xasFacility both accept it on this property. Without it a Place could only be
       # classified by a literal string or a fully inlined DefinedTerm, so a facility
-      # typed {"@id": "<vocab>:facility"} matched no branch of the schema:location
-      # anyOf in cdifProvActivity and the document was unvalidatable rather than
+      # typed {"@id": "<vocab>:facility"} would match no branch of the schema:location
+      # anyOf in cdifProvActivity and the document would be unvalidatable rather than
       # merely invalid. The union keeps that branch sealed the same way -- a reference
       # carries @id and nothing else; a node with more than @id is modelled inline and
       # belongs in the DefinedTerm branch.
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: '../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
   'schema:name':
-    description: A place name for the location, either as a string or a DefinedTerm from a gazetteer.
-    anyOf:
-    - type: string
-    - $ref: '#/$defs/DefinedTerm'
+    description: A place name for the location. A place is a thing in the world, so the name
+      may be a string or a vocabulary value, such as a gazetteer entry (a schema:DefinedTerm,
+      an inline skos:Concept or an @id reference; the shared cdifConceptOrTermOrString union). Other names go in schema:alternateName, other identifiers in
+      schema:sameAs.
+    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
   'schema:identifier':
     description: Formal identifier for this place (e.g. ROR identifier for a facility).
     anyOf:
     - type: string
     - $ref: '#/$defs/Identifier'
   'schema:alternateName':
-    description: Alternate or abbreviated name(s) for this place.
+    description: Alternate or abbreviated name(s) for this place, as plain strings. An
+      alternate identifier goes in schema:sameAs.
+    type: array
+    items:
+      type: string
+  'schema:sameAs':
+    description: other identifiers for the place, e.g. its entries in other gazetteers
     type: array
     items:
       anyOf:
       - type: string
-      - $ref: '#/$defs/DefinedTerm'
+      - $ref: ../../cdifDataType/objectReference/schema.yaml
   'schema:geo':
     description: Either a bounding box or a point location.
     anyOf:
@@ -130,32 +135,61 @@ properties:
     properties:
       '@type':
         type: array
+        description: 'The simple feature class of the geometry (sf: <http://www.opengis.net/ont/sf#>).'
         items:
           type: string
+          enum:
+          - sf:Point
+          - sf:LineString
+          - sf:Polygon
+          - sf:MultiPoint
+          - sf:MultiLineString
+          - sf:MultiPolygon
+          - sf:GeometryCollection
         minItems: 1
-        description: 'MUST be sf: (<http://www.opengis.net/ont/sf#>) SimpleFeature geometry type. See
-          https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl'
+        maxItems: 1
       'geosparql:asWKT':
-        type: object
-        properties:
-          '@type':
-            type: array
-            items:
+        type: array
+        description: >-
+          The geometry as WKT. Repeatable, for example to give the same geometry in more
+          than one coordinate reference system.
+        minItems: 1
+        items:
+          type: object
+          properties:
+            # A JSON-LD value object: @type must be ONE string. An array is invalid
+            # JSON-LD -- rdflib, and so the OGC postprocessor, turns
+            # ["geosparql:wktLiteral"] into the datatype IRI
+            # <['geosparql:wktLiteral']>. The string is the correct form; the array is
+            # also accepted so that records written with it validate, and SHACL warns
+            # on it (cdifd:geometryWktShape).
+            '@type':
+              anyOf:
+              - type: string
+                const: geosparql:wktLiteral
+              - type: array
+                description: deprecated, invalid JSON-LD; use the string form
+                items:
+                  type: string
+                contains:
+                  const: geosparql:wktLiteral
+                minItems: 1
+            '@value':
               type: string
-            contains:
-              const: geosparql:wktLiteral
-            minItems: 1
-          '@value':
-            type: string
-            description: a WKT geometry description string, e.g. 'POINT(-76 -18)'
-      'geosparql:crs':
-        description: "identifier string for coordinate reference system, e.g., 'CRS84'"
-        $ref: ../../cdifDataType/objectReference/schema.yaml
+              description: 'a WKT geometry description string, e.g. ''POINT(-76 -18)''. The coordinate
+                reference system is CRS84 (longitude then latitude) unless the string starts with another
+                CRS IRI in angle brackets, e.g. ''<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18
+                -76)''.'
     # A geometry that states no WKT states nothing. geosparql:hasGeometry itself
     # stays optional -- one of the anyOf branches below -- so this only applies
     # once a geometry is present.
     required:
+    - '@type'
     - 'geosparql:asWKT'
+# @type is required so that the contains schema:Place above always applies: contains
+# is checked only when @type is present.
+required:
+- '@type'
 anyOf:
 - required:
   - 'schema:name'
@@ -166,9 +200,5 @@ anyOf:
 - required:
   - 'geosparql:hasGeometry'
 $defs:
-  cdifConceptOrTermOrString:
-    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
-  DefinedTerm:
-    $ref: ../definedTerm/schema.yaml
   Identifier:
     $ref: ../identifier/schema.yaml

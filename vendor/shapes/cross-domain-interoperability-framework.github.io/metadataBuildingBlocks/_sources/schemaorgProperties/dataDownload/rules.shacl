@@ -4,29 +4,130 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
 @prefix dcterms:     <http://purl.org/dc/terms/>.
+@prefix spdx: <http://spdx.org/rdf/terms#>.
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
+# A schema:DataDownload must say where to get it -- EXCEPT an action result or a
+# Collection. Two shapes, presence and value, each selected by what makes it true.
+#
+# Presence follows dataDownload/schema.yaml's if/then: contentUrl is required
+# of a DataDownload unless it is also typed schema:Collection (a bundle reached
+# through an API or a landing page has no href that can be published).
+#
+# An action result (the object of schema:result on a schema:Action) is typed
+# schema:DataDownload but describes the response a web service generates per
+# request, which has no fixed URL; the actionResult block's own schema states
+# this, and requiring a contentUrl of it would fail every WebAPI distribution
+# that documents its response format -- the webAPI examples here among them.
+# Both exclusions are selected by context, without reading the property under
+# test, the same way action/rules.shacl separates an operation from a workflow
+# step.
 cdifd:CDIFDataDownloadShape
     a sh:NodeShape ;
-    sh:targetClass schema:DataDownload ;
-	sh:property [
-    	sh:path schema:contentUrl;
-    	sh:minCount 1 ;
-    	sh:datatype xsd:string ;
-        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$";
-    	];
-    sh:message "a datadownload must have a URL that will get the described resource" ;
-	.
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            SELECT ?this WHERE {
+                ?this a schema:DataDownload .
+                FILTER NOT EXISTS { ?action schema:result ?this }
+                FILTER NOT EXISTS { ?this a schema:Collection }
+            }
+        """ ;
+    ] ;
+    sh:property [
+        sh:path schema:contentUrl ;
+        sh:minCount 1 ;
+        sh:message "a DataDownload must have a schema:contentUrl that will get the described resource (unless it is also typed schema:Collection, a bundle reached through the dataset's landing page, or is the schema:result of an Action)" ;
+    ] .
 
-# Info-level check for dcterms:conformsTo
-<#ConformsToInfo>
+# The contentUrl's form, wherever a DataDownload carries one -- a Collection
+# included. No minCount, so it says nothing about a node without one. Action results
+# stay out, as before: their schema declares no contentUrl, so checking one here
+# would make SHACL stricter than the schema.
+cdifd:CDIFDataDownloadContentUrlValueShape
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            SELECT ?this WHERE {
+                ?this a schema:DataDownload .
+                FILTER NOT EXISTS { ?action schema:result ?this }
+            }
+        """ ;
+    ] ;
+    sh:property [
+        sh:path schema:contentUrl ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ;
+        sh:message "a DataDownload's schema:contentUrl must be a URI string" ;
+    ] .
+
+# dcterms:conformsTo on a distribution. Warning, not Info: the implementation
+# guides call it recommended ("Recommended to enable machine-actionable data
+# access"), and a guide's "recommended" is a Warning.
+cdifd:dataDownloadConformsToRecommended
     a sh:NodeShape ;
     sh:targetClass schema:DataDownload ;
     sh:property [
         sh:path dcterms:conformsTo ;
         sh:minCount 1 ;
-        sh:severity sh:Info ;
+        sh:severity sh:Warning ;
         sh:message "Recommended: include dcterms:conformsTo to identify the standard or specification this distribution conforms to." ;
+    ] .
+
+# An spdx:checksum. The schema requires @type spdx:Checksum,
+# spdx:algorithm and spdx:checksumValue, all strings, so all are Violations.
+# Declared BYTE-IDENTICALLY in schemaorgProperties/dataDownload/rules.shacl and
+# profiles/cdifProfile/cdifManifest/rules.shacl, the two blocks whose schemas define
+# spdx:checksum and whose rules reach different bundles (cdifManifest's standalone
+# bundle does not reach dataDownload's). Named shapes only, no blank nodes, so a
+# bundle carrying both copies merges them into one. Edit both together.
+cdifd:checksumNode
+    a sh:NodeShape ;
+    sh:targetObjectsOf spdx:checksum ;
+    sh:class spdx:Checksum ;
+    sh:message "an spdx:checksum value must be typed spdx:Checksum." ;
+    sh:property cdifd:checksumAlgorithmProperty , cdifd:checksumAlgorithmValueProperty ,
+        cdifd:checksumValueProperty .
+
+# Presence and value are separate shapes, so each message describes its own failure.
+# One algorithm per checksum; its value is the shared vocabulary union.
+cdifd:checksumAlgorithmProperty
+    a sh:PropertyShape ;
+    sh:path spdx:algorithm ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "an spdx:Checksum must give exactly one spdx:algorithm, e.g. SHA256." .
+
+cdifd:checksumAlgorithmValueProperty
+    a sh:PropertyShape ;
+    sh:path spdx:algorithm ;
+    sh:or (
+        [ sh:datatype xsd:string ]
+        [ sh:nodeKind sh:IRI ]
+        [ sh:class schema:DefinedTerm ]
+        [ sh:class skos:Concept ]
+    ) ;
+    sh:message "spdx:algorithm must be a string, an IRI, a schema:DefinedTerm or a skos:Concept." .
+
+cdifd:checksumValueProperty
+    a sh:PropertyShape ;
+    sh:path spdx:checksumValue ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[0-9a-fA-F]+$" ;
+    sh:message "an spdx:Checksum must give its spdx:checksumValue as hexadecimal digits." .
+
+# A pixel size given as a schema:QuantitativeValue states its value.
+cdifd:pixelSizeValueShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf schema:width , schema:height ;
+    sh:property [
+        sh:path schema:value ;
+        sh:minCount 1 ;
+        sh:message "schema:width and schema:height must give their number in schema:value."
     ] .

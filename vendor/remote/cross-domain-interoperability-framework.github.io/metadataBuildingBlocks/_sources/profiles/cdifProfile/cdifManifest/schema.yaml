@@ -13,11 +13,52 @@ description: >-
   a codebook, a data dictionary, a metadata sidecar — can say which one.
   The base schema:distribution anyOf [DataDownload, WebAPI] contributed
   by cdifCore is preserved — this BB only adds property constraints, no
-  new anyOf branch. (Merged from the previous cdifProfile/cdifArchive BB,
-  which held only the $defs for ArchivePart; everything now lives here.)
+  new anyOf branch.
 type: object
 properties:
+  '@context':
+    description: >-
+      JSON-LD context declaring the namespace prefixes used in the record. Where it is
+      an object, each shared prefix it declares must be bound to the IRI in the normative
+      CDIF context, context/cdif-context-2.0.jsonld. This module does not require the
+      object form; cdifCore, which every dataset composite includes, does.
+    properties:
+      # Pins follow context/cdif-context-2.0.jsonld; tools/check_context_pins.py checks them.
+      schema:
+        const: "http://schema.org/"
+      dcterms:
+        const: "http://purl.org/dc/terms/"
+      dcat:
+        const: "http://www.w3.org/ns/dcat#"
+      prov:
+        const: "http://www.w3.org/ns/prov#"
+      spdx:
+        const: "http://spdx.org/rdf/terms#"
+      skos:
+        const: "http://www.w3.org/2004/02/skos/core#"
+      time:
+        const: "http://www.w3.org/2006/time#"
+      xsd:
+        const: "http://www.w3.org/2001/XMLSchema#"
+      rdf:
+        const: "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      odrl:
+        const: "http://www.w3.org/ns/odrl/2/"
+      dqv:
+        const: "http://www.w3.org/ns/dqv#"
+      geosparql:
+        const: "http://www.opengis.net/ont/geosparql#"
+      sf:
+        const: "http://www.opengis.net/ont/sf#"
+      cdi:
+        const: "http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/"
+      cdif:
+        const: "https://w3id.org/cdif/"
+      wd:
+        const: "https://www.wikidata.org/entity/"
   'schema:subjectOf':
+    required:
+    - 'dcterms:conformsTo'
     properties:
       'dcterms:conformsTo':
         type: array
@@ -38,12 +79,6 @@ properties:
   # list of needed resources and the addresses which can be used to
   # retrieve them" -- and it is a different shape from the archive case
   # below, where a part has no address of its own.
-  #
-  # Until this was declared, schema:hasPart existed in CDIF only on
-  # distribution items and on bioschemas ComputationalWorkflow. A package
-  # of independently accessible resources validated only because the
-  # schema is open-world, so nothing documented it and no consumer was
-  # obliged to understand it.
   'schema:hasPart':
     $ref: '#/$defs/resourcePartArray'
     description: >-
@@ -53,14 +88,13 @@ properties:
       an archive, which have no address of their own, use
       schema:hasPart on the distribution instead.
   'schema:distribution':
-    # type: array is load-bearing, not decoration. JSON Schema applies
-    # `items` only when the instance IS an array, so without it a
-    # distribution written as a single object -- rather than a
-    # one-element array -- slipped through with NONE of the rules below
-    # applied: no hasPart requirement for a bundle, no MediaObject
-    # typing, no must-not-be-DataDownload check. Composing with cdifCore
-    # masked it, because cdifCore declares the array; this module alone
-    # did not.
+    # type: array is load-bearing, not decoration. JSON Schema applies `items`
+    # only when the instance IS an array, so without it a distribution written
+    # as a single object -- rather than a one-element array -- would slip
+    # through with NONE of the rules below applied: no hasPart requirement for a
+    # bundle, no MediaObject typing, no must-not-be-DataDownload check.
+    # Composing with cdifCore would mask that, because cdifCore declares the
+    # array too.
     type: array
     items:
       allOf:
@@ -92,9 +126,51 @@ properties:
         then:
           required:
             - 'schema:hasPart'
+# A record using this profile must carry a catalog record (schema:subjectOf) that
+# declares the profile's conformance URI.
+required:
+- 'schema:subjectOf'
+# A dataset with direct parts is a collection: its @type must also include schema:Collection.
+# cdifCore still requires schema:Dataset. Parts of a distribution (an archive) do not count.
+if:
+  required:
+  - 'schema:hasPart'
+then:
+  required:
+  - '@type'
+  properties:
+    '@type':
+      type: array
+      contains:
+        const: 'schema:Collection'
 $defs:
-  cdifConceptOrTermOrString:
-    $ref: ../../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
+  Person:
+    $ref: ../../../schemaorgProperties/person/schema.yaml
+  Organization:
+    $ref: ../../../schemaorgProperties/organization/schema.yaml
+  Identifier:
+    $ref: ../../../schemaorgProperties/identifier/schema.yaml
+  Reference:
+    $ref: ../../../schemaorgProperties/labeledLink/schema.yaml
+  DataDownload:
+    # A bundle -- a download also typed schema:Collection -- lists its files.
+    # schema:hasPart belongs to this module alone, so the rule is stated here for the
+    # downloads a part carries. The dataset's own distributions get it from the if/then on
+    # schema:distribution above.
+    allOf:
+    - $ref: ../../../schemaorgProperties/dataDownload/schema.yaml
+    - if:
+        required: ['@type']
+        properties:
+          '@type':
+            type: array
+            contains:
+              const: 'schema:Collection'
+      then:
+        required:
+        - 'schema:hasPart'
+  WebAPI:
+    $ref: ../../../schemaorgProperties/webAPI/schema.yaml
   resourcePartArray:
     type: array
     description: >-
@@ -102,16 +178,27 @@ $defs:
       independently retrievable, so unlike an archive part it may carry
       its own schema:distribution and may be typed schema:DataDownload.
     items:
-      $ref: '#/$defs/resourcePartItem'
+      anyOf:
+      - description: a reference to a part described elsewhere
+        $ref: ../../../cdifDataType/objectReference/schema.yaml
+      - $ref: '#/$defs/resourcePartItem'
   resourcePartItem:
     type: object
     description: >-
-      One independently accessible member of a package. Type it for what
-      it is: schema:Dataset for data, schema:CreativeWork for a codebook,
-      methods document or quality report, schema:MediaObject for a browse
-      image. Parts under separate stewardship should carry their own
-      schema:provider, schema:conditionsOfAccess and schema:dateModified,
+      One independently accessible member of a collection, described inline.
+      Type it for what it is: schema:Dataset for data, schema:CreativeWork for
+      a codebook, methods document or quality report, schema:MediaObject for a
+      browse image. Every part must be reachable. A Dataset part also needs
+      @id, schema:name, schema:identifier, schema:license or
+      schema:conditionsOfAccess, and schema:distribution or schema:url; it
+      needs no catalog record. Any other part needs schema:url or
+      schema:distribution, or schema:contentUrl where it is itself a
+      schema:DataDownload. A part with parts of its own is also typed
+      schema:Collection. Parts under separate stewardship should carry their
+      own schema:provider, schema:conditionsOfAccess and schema:dateModified,
       since those are what differ.
+    required:
+    - '@type'
     properties:
       '@id':
         type: string
@@ -133,21 +220,20 @@ $defs:
           type: string
         minItems: 1
         # JSON Schema cannot reason over the schema.org class hierarchy,
-        # so the subclasses are enumerated. EXTEND THIS LIST when a
-        # package legitimately contains a CreativeWork subclass not named
-        # here -- a rejection is a gap in the list, not necessarily a bad
-        # record.
+        # so CreativeWork and all its subclasses are enumerated, from
+        # https://schema.org/docs/tree.jsonld as read on 2026-12-07. Add a
+        # name when schema.org adds a subclass.
         #
         # Two serializations are accepted, and only two: the prefixed
         # form, and the http:// URI it expands to. Every CDIF context
         # binds `schema` to http://schema.org/ (144 of 144 declarations
         # across the register), so `https://schema.org/Dataset` is NOT
         # the same IRI and does not denote the class -- it is a distinct
-        # term that happens to look right. Accepting it here would have
-        # blessed a value that means nothing.
+        # term that happens to look right. Accepting it here would bless a
+        # value that means nothing.
         contains:
           type: string
-          pattern: '^(schema:|http://schema\.org/)(CreativeWork|Dataset|DataDownload|DataCatalog|MediaObject|ImageObject|VideoObject|AudioObject|3DModel|DigitalDocument|TextDigitalDocument|SpreadsheetDigitalDocument|PresentationDigitalDocument|NoteDigitalDocument|SoftwareApplication|WebApplication|SoftwareSourceCode|Article|ScholarlyArticle|TechArticle|Report|Book|Chapter|Thesis|Manuscript|Map|WebPage|WebSite|Collection|Course|HowTo|Guide|Legislation|Photograph|Painting|Drawing|Poster|Atlas|Periodical|PublicationIssue|PublicationVolume|CreativeWorkSeries|Review|Comment)$'
+          pattern: '^(schema:|http://schema\.org/)(CreativeWork|3DModel|APIReference|AboutPage|AdvertiserContentArticle|AmpStory|AnalysisNewsArticle|Answer|ArchiveComponent|Article|AskPublicNewsArticle|Atlas|AudioObject|AudioObjectSnapshot|Audiobook|BackgroundNewsArticle|Barcode|Blog|BlogPosting|Book|BookSeries|CategoryCodeSet|Certification|Chapter|CheckoutPage|Claim|ClaimReview|Clip|Code|Collection|CollectionPage|ComicCoverArt|ComicIssue|ComicSeries|ComicStory|Comment|CompleteDataFeed|ContactPage|Conversation|CorrectionComment|Course|CoverArt|CreativeWorkSeason|CreativeWorkSeries|Credential|CriticReview|DataCatalog|DataDownload|DataFeed|Dataset|DeclarationOfConformity|DefinedTermSet|Diet|DigitalDocument|DigitalProductPassport|DiscussionForumPosting|Drawing|EducationalOccupationalCredential|EmailMessage|EmployerReview|EnvironmentalProductDeclaration|Episode|ExercisePlan|FAQPage|Game|Guide|HealthTopicContent|HowTo|HowToDirection|HowToSection|HowToStep|HowToTip|HyperToc|HyperTocEntry|ImageGallery|ImageObject|ImageObjectSnapshot|ItemPage|LearningResource|Legislation|LegislationObject|LiveBlogPosting|Manuscript|Map|MathSolver|MediaGallery|MediaObject|MediaReview|MediaReviewItem|MedicalScholarlyArticle|MedicalWebPage|Menu|MenuSection|Message|MobileApplication|Movie|MovieClip|MovieSeries|MusicAlbum|MusicComposition|MusicPlaylist|MusicRecording|MusicRelease|MusicVideoObject|NewsArticle|Newspaper|NoteDigitalDocument|OperatingSystem|OpinionNewsArticle|Painting|Periodical|Photograph|Play|PodcastEpisode|PodcastSeason|PodcastSeries|Poster|PresentationDigitalDocument|ProductCollection|ProfilePage|PublicationIssue|PublicationVolume|QAPage|Question|Quiz|Quotation|RadioClip|RadioEpisode|RadioSeason|RadioSeries|RealEstateListing|Recipe|Recommendation|Report|ReportageNewsArticle|Review|ReviewNewsArticle|RuntimePlatform|SatiricalArticle|ScholarlyArticle|Sculpture|SearchResultsPage|Season|SequentialArt|SheetMusic|ShortStory|SiteNavigationElement|SocialMediaPosting|SoftwareApplication|SoftwareSourceCode|SpecialAnnouncement|SpreadsheetDigitalDocument|Statement|Syllabus|TVClip|TVEpisode|TVSeason|TVSeries|Table|TechArticle|TextDigitalDocument|TextObject|Thesis|UserReview|VideoGallery|VideoGame|VideoGameClip|VideoGameSeries|VideoObject|VideoObjectSnapshot|VisualArtwork|WPAdBlock|WPFooter|WPHeader|WPSideBar|WebApplication|WebContent|WebPage|WebPageElement|WebSite)$'
       'schema:name':
         type: string
       'schema:description':
@@ -158,6 +244,27 @@ $defs:
           type: string
       'schema:url':
         type: string
+        format: uri
+        pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
+      'schema:contentUrl':
+        type: string
+        format: uri
+        pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
+        description: Download address, on a part that is itself a schema:DataDownload.
+      'schema:identifier':
+        description: The identifier for this part, as for the dataset.
+        anyOf:
+        - $ref: '#/$defs/Identifier'
+        - type: string
+      'schema:license':
+        type: array
+        description: Licence for this part, as for the dataset.
+        items:
+          anyOf:
+          - type: string
+          - description: "a reference to a license definition"
+            $ref: ../../../cdifDataType/objectReference/schema.yaml
+          - $ref: '#/$defs/Reference'
       'schema:about':
         type: array
         description: >-
@@ -171,6 +278,116 @@ $defs:
         items:
           description: "Reference to the @id of the part being described."
           $ref: ../../../cdifDataType/objectReference/schema.yaml
+      # The per-part stewardship properties the description above recommends,
+      # typed as cdifCore types them on the Dataset.
+      # All optional: they are what differs for a part under separate stewardship.
+      'schema:provider':
+        type: array
+        description: Party who provides this part, where it differs from the package's.
+        items:
+          anyOf:
+          - description: "a identifier for an agent defined in this metadata, or externally; must be dereferenceable"
+            $ref: ../../../cdifDataType/objectReference/schema.yaml
+          - $ref: '#/$defs/Person'
+          - $ref: '#/$defs/Organization'
+      'schema:conditionsOfAccess':
+        type: array
+        description: Conditions for use and access of this part, where they differ from the package's.
+        items:
+          anyOf:
+          - type: string
+          - description: "a reference to a resource defining conditions of Access"
+            $ref: ../../../cdifDataType/objectReference/schema.yaml
+          - $ref: '#/$defs/Reference'
+      'schema:dateModified':
+        type: string
+        description: ISO 8601 date (and optional time) when this part was last updated; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
+        pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$'
+      'schema:distribution':
+        type: array
+        description: How to retrieve this part -- a download or a web API, as on the Dataset.
+        items:
+          anyOf:
+          - $ref: '#/$defs/DataDownload'
+          - $ref: '#/$defs/WebAPI'
+    allOf:
+    # What a part must carry depends on whether it is a Dataset.
+    - if:
+        required: ['@type']
+        properties:
+          '@type':
+            type: array
+            contains:
+              const: schema:Dataset
+      then:
+        required:
+        - '@id'
+        - 'schema:name'
+        - 'schema:identifier'
+        allOf:
+        - anyOf:
+          - required: ['schema:license']
+          - required: ['schema:conditionsOfAccess']
+        - anyOf:
+          - required: ['schema:distribution']
+          - required: ['schema:url']
+        # cdifCore's bundle rule, as for the dataset: a bundle distribution with no
+        # schema:contentUrl obliges the part to publish a landing page in schema:url.
+        - if:
+            required:
+            - schema:distribution
+            properties:
+              'schema:distribution':
+                type: array
+                contains:
+                  type: object
+                  required:
+                  - '@type'
+                  properties:
+                    '@type':
+                      type: array
+                      contains:
+                        const: schema:Collection
+                  not:
+                    required:
+                    - 'schema:contentUrl'
+          then:
+            required:
+            - schema:url
+      else:
+        anyOf:
+        - required: ['schema:url']
+        - required: ['schema:distribution']
+        - required: ['schema:contentUrl']
+          properties:
+            '@type':
+              type: array
+              contains:
+                enum: ['schema:DataDownload', 'http://schema.org/DataDownload']
+    # A part with parts of its own is a collection too.
+    - if:
+        required: ['schema:hasPart']
+      then:
+        properties:
+          '@type':
+            type: array
+            contains:
+              const: 'schema:Collection'
+    # Its parts follow these same rules, except inside a download bundle
+    # (a part typed schema:DataDownload), whose component files have no
+    # address of their own.
+    - if:
+        required: ['@type']
+        properties:
+          '@type':
+            type: array
+            not:
+              contains:
+                enum: ['schema:DataDownload', 'http://schema.org/DataDownload']
+      then:
+        properties:
+          'schema:hasPart':
+            $ref: '#/$defs/resourcePartArray'
   archivePartArray:
     type: array
     description: >-
@@ -228,24 +445,14 @@ $defs:
               schema:inDefinedTermSet is preferred where the value comes from a
               controlled vocabulary.
             items:
-              $ref: '#/$defs/cdifConceptOrTermOrString'
-          "schema:size":
-            type: object
-            description: File size as a QuantitativeValue.
-            properties:
-              "@type":
-                type: array
-                items:
-                  type: string
-                contains:
-                  const: "schema:QuantitativeValue"
-                minItems: 1
-              "schema:value":
-                type: number
-                description: Numeric size value.
-              "schema:unitText":
-                type: string
-                description: "Unit of measure for size (e.g. 'byte')."
+              $ref: '../../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
+          "schema:contentSize":
+            type: string
+            description: >-
+              File size of this component, preferably a byte count (e.g. '245000');
+              a size with a unit such as '2.5 MB' is accepted. Per schema.org/contentSize,
+              whose domain is schema:MediaObject, which a part here is required to be. The
+              same property as a distribution's file size (dataDownload).
           "schema:width":
             type: object
             description: >-
@@ -253,7 +460,7 @@ $defs:
               schema:MediaObject in its domain, which a part here is required to be, so no more
               specific type such as schema:ImageObject is needed. A QuantitativeValue rather than
               a bare number because the same property carries physical dimensions elsewhere, so the
-              unit has to be stated -- and because schema:size beside it already takes this shape.
+              unit has to be stated.
             properties:
               "@type":
                 type: array
@@ -268,6 +475,9 @@ $defs:
               "schema:unitText":
                 type: string
                 description: "Unit of measure (e.g. 'pixel')."
+            required:
+            - '@type'
+            - 'schema:value'
           "schema:height":
             type: object
             description: >-
@@ -275,7 +485,7 @@ $defs:
               schema:MediaObject in its domain, which a part here is required to be, so no more
               specific type such as schema:ImageObject is needed. A QuantitativeValue rather than
               a bare number because the same property carries physical dimensions elsewhere, so the
-              unit has to be stated -- and because schema:size beside it already takes this shape.
+              unit has to be stated.
             properties:
               "@type":
                 type: array
@@ -290,6 +500,9 @@ $defs:
               "schema:unitText":
                 type: string
                 description: "Unit of measure (e.g. 'pixel')."
+            required:
+            - '@type'
+            - 'schema:value'
           "schema:about":
             type: array
             description: >-
@@ -311,9 +524,14 @@ $defs:
                   const: 'spdx:Checksum'
                 minItems: 1
               "spdx:algorithm":
-                type: string
+                description: >-
+                  The algorithm that produced the checksum, e.g. SHA256. One value: a string, an @id
+                  reference, a schema:DefinedTerm or an inline skos:Concept.
+                $ref: ../../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
               "spdx:checksumValue":
                 type: string
+                pattern: '^[0-9a-fA-F]+$'
+                description: The checksum as hexadecimal digits.
             required:
               - '@type'
               - 'spdx:algorithm'
@@ -321,8 +539,23 @@ $defs:
         required:
           - "@type"
           - "schema:name"
-          - "schema:encodingFormat"
-      - anyOf:
-          - $ref: ../../../cdifDataType/cdifDataCube/schema.yaml
-          - $ref: ../../../cdifDataType/cdifTabularData/schema.yaml
-          - {}
+      # A file that says it is a data cube or a tabular dataset is held to that
+      # type's rules; any other file is not.
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              type: array
+              contains:
+                const: 'cdi:StructuredDataSet'
+        then:
+          $ref: ../../../cdifDataType/cdifDataCube/schema.yaml
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              type: array
+              contains:
+                const: 'cdi:TabularTextDataSet'
+        then:
+          $ref: ../../../cdifDataType/cdifTabularData/schema.yaml

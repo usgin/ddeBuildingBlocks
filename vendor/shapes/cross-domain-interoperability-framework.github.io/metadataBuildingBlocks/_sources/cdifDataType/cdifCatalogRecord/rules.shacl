@@ -6,25 +6,21 @@
 @prefix dcterms: <http://purl.org/dc/terms/>.
 @prefix dcat:    <http://www.w3.org/ns/dcat#>.
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
 cdifd:CDIFCatalogRecordShape
     a sh:NodeShape ;
-    # only apply to dataset nodes that are 'about' a dataset node 
+    # A catalog record is selected by its marker, schema:additionalType dcat:CatalogRecord,
+    # alone. A record that omits schema:about is therefore still judged as a catalog
+    # record, and told that it lacks schema:about (cdifd:metadataSubjectProperty below).
 	sh:target [
 	  a sh:SPARQLTarget ;
-	  sh:prefixes (
-         [ sh:prefix "schema" ; sh:namespace "http://schema.org/" ]
-         [ sh:prefix "ex" ; sh:namespace "https://example.org/" ]
-       );
         sh:select  """
             PREFIX schema: <http://schema.org/>
             PREFIX dcat: <http://www.w3.org/ns/dcat#>
             SELECT ?this
             WHERE {
             ?this a schema:Dataset ;
-             schema:about ?parent ;
              schema:additionalType dcat:CatalogRecord .
             }
         """;
@@ -34,7 +30,7 @@ cdifd:CDIFCatalogRecordShape
 	sh:property cdifd:metadataConformsToPresent ;
 	sh:property cdifd:metadataSubjectProperty ;
 	sh:property cdifd:catalogRecordTypeProperty ;
-	sh:message "The target of the metadata record (about)."
+	sh:message "A catalog record must have an @id that is an IRI."
 	.
 
 cdifd:metadataProfileProperty
@@ -44,8 +40,8 @@ cdifd:metadataProfileProperty
 	sh:minCount 1 ;
     sh:nodeKind sh:IRI ;
     sh:hasValue <https://w3id.org/cdif/core/2.0> ;
-    sh:message "provide identifiers for specifications used in this record to provide guidance for machine agents processing the metadata record" ;
-    sh:severity sh:Warning
+    sh:message "a catalog record must declare conformance to https://w3id.org/cdif/core/2.0, and should list any further specifications it follows, to guide machine agents processing the metadata record" ;
+    sh:severity sh:Violation
     .
     
 cdifd:metadataConformsToPresent
@@ -75,3 +71,43 @@ cdifd:catalogRecordTypeProperty
     sh:hasValue dcat:CatalogRecord ;
     sh:message "The CatalogRecord node must have schema:additionalType including dcat:CatalogRecord"
     .
+
+# ------------------------------------------------------------
+# dcat:CatalogRecord is never an rdf:type. A catalog record is a
+# schema:Dataset marked by schema:additionalType {"@id": "dcat:CatalogRecord"}; every
+# catalog-record rule selects it that way, so a node typed dcat:CatalogRecord instead
+# is checked by none of them. Selected by class, so it fires on any node in the graph.
+# Declared identically in cdifCatalogRecord, cdifCodelist and cdifConceptScheme; change
+# all three.
+# ------------------------------------------------------------
+cdifd:catalogRecordNotAClassShape
+    a sh:NodeShape ;
+    sh:targetClass dcat:CatalogRecord ;
+    sh:not [ sh:nodeKind sh:BlankNodeOrIRI ] ;
+    sh:severity sh:Violation ;
+    sh:message "dcat:CatalogRecord must not be an @type. Type the catalog record schema:Dataset and give dcat:CatalogRecord in schema:additionalType as the IRI reference {\"@id\": \"dcat:CatalogRecord\"}." ;
+    .
+
+# ------------------------------------------------------------
+# Every schema:additionalType of a catalog record is an IRI reference (R-CORE-11):
+# a label string is rejected here, though other nodes may carry one.
+# Declared identically in cdifCatalogRecord, cdifCodelist and cdifConceptScheme; change
+# all three.
+# ------------------------------------------------------------
+cdifd:catalogRecordAdditionalTypeIRIShape
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://schema.org/additionalType> <http://www.w3.org/ns/dcat#CatalogRecord> .
+            }
+        """ ;
+    ] ;
+    sh:property [
+        sh:path <http://schema.org/additionalType> ;
+        sh:nodeKind sh:IRI ;
+        sh:severity sh:Violation ;
+        sh:message "Every schema:additionalType of a catalog record must be an IRI reference, written {\"@id\": ...}."
+    ] .

@@ -1,0 +1,129 @@
+---
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Tabular Text DataSet
+description: Dataset-level physical layout properties of a delimited or fixed-width text
+  dataset (CSV, TSV, fixed-width). A subclass of cdi:PhysicalDataSet, carried on a
+  schema:DataDownload distribution dual-typed cdi:TabularTextDataSet. DDI-CDI
+  TabularTextDataSet. This is an attribute mixin (no @type of its own); the @type token
+  is carried by the distribution. Per-field mappings are cdifTextMapping (on
+  cdif:hasPhysicalMapping).
+type: object
+properties:
+  cdif:arrayBase:
+    type: integer
+    default: 1
+    description: Index of the first element/column (TabularTextDataSet.arrayBase).
+  cdif:commentPrefix:
+    type: string
+    description: Character(s) that mark a line as a comment.
+  cdif:delimiter:
+    type: string
+    description: Field delimiter (e.g., "," or tab).
+  cdif:escapeCharacter:
+    type: string
+    description: The character used to escape special characters in the data. From DDI-CDI
+      PhysicalSegmentLayout.escapeCharacter.
+  cdif:hasHeader:
+    type: boolean
+    default: true
+  cdif:headerIsCaseSensitive:
+    type: boolean
+    default: false
+    description: Whether column header names are case-sensitive. From DDI-CDI
+      PhysicalSegmentLayout.headerIsCaseSensitive.
+  cdif:headerRowCount:
+    type: integer
+    default: 1
+  cdif:isDelimited:
+    type: boolean
+    default: true
+  cdif:isFixedWidth:
+    type: boolean
+    default: false
+  cdif:lineTerminator:
+    type: array
+    items:
+      type: string
+    description: Allowed line terminators, in order. No default -- DDI-CDI defines none.
+  cdif:nullSequence:
+    type: string
+    description: Value interpreted as null at the dataset level.
+  cdif:quoteCharacter:
+    type: string
+    default: '"'
+  cdif:skipBlankRows:
+    type: boolean
+    default: false
+  cdif:skipDataColumns:
+    type: integer
+    default: 0
+  cdif:skipInitialSpace:
+    type: boolean
+    description: Whether whitespace at the start of a value is ignored. No default -- DDI-CDI
+      defines none and quotes two sources that disagree (CSVW false, Frictionless CSV Dialect true).
+  cdif:skipRows:
+    type: integer
+    default: 0
+  cdif:tableDirection:
+    type: string
+    enum:
+    - Auto
+    - Ltr
+    - Rtl
+    description: Direction in which columns are arranged in each row (DDI-CDI
+      TabularTextDataSet.tableDirection, TableDirectionValues enumeration). No default.
+  cdif:textDirection:
+    type: string
+    enum:
+    - Auto
+    - Inherit
+    - Ltr
+    - Rtl
+    description: Reading order of text within cells (DDI-CDI TabularTextDataSet.textDirection,
+      TextDirectionValues enumeration).
+  cdif:treatConsecutiveDelimitersAsOne:
+    type: boolean
+    default: false
+    description: Whether consecutive delimiters should be treated as a single delimiter. From DDI-CDI
+      PhysicalSegmentLayout.treatConsecutiveDelimitersAsOne.
+  cdif:trim:
+    type: string
+    enum:
+    - Both
+    - End
+    - Neither
+    - Start
+    description: Which spaces to remove from a data value (DDI-CDI TabularTextDataSet.trim,
+      TrimValues enumeration).
+
+# A TabularTextDataSet is a physical layout, and a layout that does not say which column holds which
+# variable describes nothing usable -- the mappings are the point of the class rather than an
+# optional extra. Both paths reach this requirement: cdifDataDescription refs this block, and
+# cdifManifest refs cdifTabularData, which composes it.
+#
+# The property itself is declared by cdifDataDescription's schema:DataDownload branch, dispatching
+# on each item's @type to the three mapping kinds; declaring it here too would be a second
+# definition free to drift from that one, so this states the requirement alone. @type is
+# deliberately absent: this is an attribute mixin and the type token is carried by the distribution.
+required:
+- 'cdif:hasPhysicalMapping'
+# Exactly one of cdif:isDelimited / cdif:isFixedWidth is true: one must be present with a true
+# value; the other may be present or omitted, but if present must be false. The
+# cdif:isDelimited default of true does not satisfy it -- a JSON Schema default is an
+# annotation, not a value -- so a delimited file states cdif:isDelimited: true.
+# cdifd:tabularDataShape in this block's rules.shacl is the SHACL twin; both paths reach it.
+oneOf:
+- properties:
+    cdif:isDelimited:
+      const: true
+    cdif:isFixedWidth:
+      const: false
+  required:
+  - cdif:isDelimited
+- properties:
+    cdif:isDelimited:
+      const: false
+    cdif:isFixedWidth:
+      const: true
+  required:
+  - cdif:isFixedWidth

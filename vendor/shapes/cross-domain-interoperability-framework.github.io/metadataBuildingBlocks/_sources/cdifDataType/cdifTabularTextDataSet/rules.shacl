@@ -1,0 +1,33 @@
+@prefix rdf:         <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:        <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:          <http://www.w3.org/ns/shacl#> .
+@prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema:      <http://schema.org/> .
+@prefix cdi:         <http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/> .
+@prefix cdif:        <https://w3id.org/cdif/> .
+@prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
+
+# Validates tabular data nodes typed as cdi:TabularTextDataSet: exactly one of
+# isDelimited=true or isFixedWidth=true, the twin of this block's JSON Schema oneOf.
+#
+# cdifTabularData composes this block, so the manifest path reaches the shape, and
+# cdifDataDescription refs this block directly. One copy, not two: cdifComplete
+# composes both paths, and a second copy would report each failure twice (its
+# sh:xone list is blank nodes, so the copies do not merge).
+cdifd:tabularDataShape
+    a sh:NodeShape ;
+    sh:targetClass cdi:TabularTextDataSet ;
+    # The cdif:hasPhysicalMapping minCount is in
+    # cdifPhysicalMapping/rules.shacl.
+    sh:xone (
+        [sh:property [
+            sh:path cdif:isDelimited ;
+            sh:hasValue true ;
+        ]]
+        [sh:property [
+            sh:path cdif:isFixedWidth ;
+            sh:hasValue true ;
+        ]]
+    ) ;
+    sh:message "A TabularTextDataSet must set exactly one of cdif:isDelimited and cdif:isFixedWidth to true." ;
+    .

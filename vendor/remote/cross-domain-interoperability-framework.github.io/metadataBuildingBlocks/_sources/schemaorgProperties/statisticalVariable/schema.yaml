@@ -25,17 +25,17 @@ properties:
       type: string
       description: human intelligible name for variable that conveys semantics
   schema:measurementTechnique:
-    anyOf:
-    - type: string
-    - description: "reference to a skos concept"
-      $ref: ../../cdifDataType/objectReference/schema.yaml
-    - $ref: '#/$defs/DefinedTerm'
-    description: Text description or URI identifying the measurement method.
+    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
+    description: Text description or URI identifying the measurement method. A string, an object reference, a schema:DefinedTerm or an inline
+      skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level
+      property.
   schema:statType:
-    anyOf:
-    - type: string
-    - $ref: ../../cdifDataType/objectReference/schema.yaml
-    - $ref: '#/$defs/DefinedTerm'
+    type: array
+    items:
+      $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
+    description: The kind of statistic (mean, median, count ...). An array; each item
+      is a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept
+      (the shared cdifConceptOrTermOrString union).
   schema:measuredProperty:
     type: object
     properties:
@@ -50,14 +50,14 @@ properties:
           const: schema:Property
         minItems: 1
       schema:name:
-        anyOf:
-        - type: string
-        - $ref: ../../cdifDataType/objectReference/schema.yaml
-        - $ref: '#/$defs/DefinedTerm'
+        type: string
+        description: >-
+          Name of the measured property: one plain string. A property taken from a vocabulary
+          is identified by this node's @id, and the node may also be typed schema:DefinedTerm
+          and carry schema:termCode and schema:inDefinedTermSet.
+    required:
+    - '@type'
 required:
 - '@type'
 - schema:name
 - schema:measuredProperty
-$defs:
-  DefinedTerm:
-    $ref: ../definedTerm/schema.yaml

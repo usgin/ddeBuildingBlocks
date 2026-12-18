@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-description: schema to document file-based access to a resoruce via URL, based on schema.org/DataDownload
+description: schema to document file-based access to a resource via URL, based on schema.org/DataDownload
 type: object
 properties:
   '@id': 
@@ -20,6 +20,7 @@ properties:
   'schema:contentUrl':
     type: string
     format: uri
+    pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
   'schema:encodingFormat':
     type: array
     description: MIME type with extension; should indicate the serialization scheme in sufficient detail
@@ -36,7 +37,7 @@ properties:
       value comes from a controlled vocabulary, so the vocabulary travels with the
       data rather than being asserted only in a profile.
     items:
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: '../../cdifDataType/cdifConceptOrTermOrString/schema.yaml#/$defs/additionalTypeValue'
   'schema:contentSize':
     type: string
     description: File size of this distribution, e.g. '2.5 MB' or a byte count. Per schema.org/contentSize.
@@ -46,8 +47,7 @@ properties:
       Pixel width of this distribution when it is a single raster file, as a QuantitativeValue.
       schema:width has schema:MediaObject in its domain. A QuantitativeValue rather than a bare
       number because the same property carries physical dimensions elsewhere, so the unit has to
-      be stated. (schema:contentSize above is a plain string for historical reasons; that
-      inconsistency is left alone rather than widened.)
+      be stated.
     properties:
       '@type':
         type: array
@@ -62,14 +62,16 @@ properties:
       'schema:unitText':
         type: string
         description: Unit of measure, e.g. 'pixel'.
+    required:
+    - '@type'
+    - 'schema:value'
   'schema:height':
     type: object
     description: >-
       Pixel height of this distribution when it is a single raster file, as a QuantitativeValue.
       schema:height has schema:MediaObject in its domain. A QuantitativeValue rather than a bare
       number because the same property carries physical dimensions elsewhere, so the unit has to
-      be stated. (schema:contentSize above is a plain string for historical reasons; that
-      inconsistency is left alone rather than widened.)
+      be stated.
     properties:
       '@type':
         type: array
@@ -84,6 +86,9 @@ properties:
       'schema:unitText':
         type: string
         description: Unit of measure, e.g. 'pixel'.
+    required:
+    - '@type'
+    - 'schema:value'
   'spdx:checksum':
     type: object
     description: A string value calculated from the content of the resource representation, used to test
@@ -97,9 +102,14 @@ properties:
           const: 'spdx:Checksum'
         minItems: 1
       'spdx:algorithm':
-        type: string
+        description: >-
+          The algorithm that produced the checksum, e.g. SHA256. One value: a string, an @id
+          reference, a schema:DefinedTerm or an inline skos:Concept.
+        $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
       'spdx:checksumValue':
         type: string
+        pattern: '^[0-9a-fA-F]+$'
+        description: The checksum as hexadecimal digits.
     required:
       - '@type'
       - 'spdx:algorithm'
@@ -135,11 +145,13 @@ allOf:
 #   distribution "...If user must access data through a landing page, provide link to
 #                landing page in the 'url' property for the dataset"
 #
-# -- but until now the schema had no way to express it. A distribution additionally typed
-# schema:Collection is that case, and must instead enumerate its members in schema:hasPart,
-# so it stays self-describing rather than simply losing its address. cdifCore carries the
-# other half of the rule: a Collection with no contentUrl obliges the dataset to publish a
-# landing page in schema:url.
+# -- and a distribution additionally typed schema:Collection is how a record says so.
+# cdifCore carries the other half of the rule: a Collection
+# with no contentUrl obliges the dataset to publish a landing page in schema:url.
+#
+# What is inside a bundle is not this block's business: schema:hasPart is declared, and
+# required of a bundle, by cdifManifest only. Here it is an undeclared property like any
+# other: a record that does not use cdifManifest may carry one, and nothing reads it.
 - if:
     not:
       type: object
@@ -153,9 +165,3 @@ allOf:
   then:
     required:
     - 'schema:contentUrl'
-  else:
-    required:
-    - 'schema:hasPart'
-$defs:
-  cdifConceptOrTermOrString:
-    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml

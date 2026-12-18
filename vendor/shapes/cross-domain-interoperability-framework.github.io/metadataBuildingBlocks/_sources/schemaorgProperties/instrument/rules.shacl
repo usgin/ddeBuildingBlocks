@@ -4,7 +4,6 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
 @prefix cdifd: <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 
 cdifd:instrumentNode
@@ -26,69 +25,27 @@ cdifd:instrumentNode
       sh:path schema:name ;
       sh:minCount 1 ;
       sh:datatype xsd:string ;
-      sh:minLength 3 ;
+      sh:minLength 1 ;
       sh:severity sh:Violation ;
-      sh:message "An instrument must have a name with at least 3 characters."
+      sh:message "An instrument must have a name, and it must not be empty."
     ] ;
 
 	# -- RECOMMENDED (Warning) --
 
-    # The classification requirement moved to cdifd:instrumentClassified at the
-    # foot of this file, which accepts schema:additionalType as well. Measured
-    # 2026-11-06: of 21 instrument nodes across mBB's examples, 14 carried
-    # schema:additionalType only and 3 schema:category only, so asking for
-    # schema:category alone reported 17 of 21 instruments as unclassified while
-    # their classification sat in the other property.
+    # The classification requirement is cdifd:instrumentClassified at the foot
+    # of this file, which accepts schema:additionalType as well as
+    # schema:category.
 
-	# -- INFORMATIONAL (Info) --
+	# -- Value checks --
 
-    sh:property [
-      sh:path schema:identifier ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should have an identifier (schema:identifier)."
-    ] ;
     sh:property [
       sh:path schema:description ;
       sh:datatype xsd:string ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should have a text description."
-    ] ;
-    sh:property [
-      sh:path schema:manufacturer ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should identify its manufacturer (schema:manufacturer)."
-    ] ;
-    sh:property [
-      sh:path schema:model ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should specify its product model (schema:model)."
-    ] ;
-    sh:property [
-      sh:path schema:owner ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should identify its owner (schema:owner)."
-    ] ;
-    sh:property [
-      sh:path schema:contributor ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should identify contributors with roles (e.g. operator, custodian, PI)."
-    ] ;
-    sh:property [
-      sh:path schema:additionalType ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should have a domain-specific type URI (schema:additionalType)."
-    ] ;
-    sh:property [
-      sh:path schema:url ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should have a landing page URL (schema:url)."
-    ] ;
-    sh:property [
-      sh:path schema:validFrom ;
-      sh:severity sh:Info ;
-      sh:message "An instrument should have a commissioned date (schema:validFrom)."
+      # Warning, not Info: the JSON Schema rejects a non-string outright. There is
+      # no minCount, so this checks a description that is present.
+      sh:severity sh:Warning ;
+      sh:message "schema:description of an instrument, if given, must be a string."
     ] .
-
 
 # Either property satisfies this: schema:category is schema.org's own slot, and
 # schema:additionalType is what CDIF's XAS and geochem records actually use,

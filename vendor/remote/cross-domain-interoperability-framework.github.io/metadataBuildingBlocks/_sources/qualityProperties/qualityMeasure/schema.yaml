@@ -11,23 +11,20 @@ properties:
       const: dqv:QualityMeasurement
     minItems: 1
   'dqv:isMeasurementOf':
-    description: specify the quality measure that is reported, by name, with an ID ref, or as a Defined
-      Term
-    anyOf:
-    - type: string
-    - description: "a resolvable reference to a representation of a quality measure"
-      $ref: ../../cdifDataType/objectReference/schema.yaml
-    - $ref: '#/$defs/DefinedTerm'
+    description: >-
+      specify the quality measure that is reported: ONE value -- a name, an ID ref, a Defined Term
+      or an inline skos:Concept (the shared cdifConceptOrTermOrString union). A quality measurement
+      reports the result of ONE measure, which is what pairs it with the single dqv:value below --
+      two measures in one measurement would leave the result ambiguous between them.
+    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
   'dqv:value':
-    description: the reported result of the quality measure, as a string, a number, or a defined term
-      from a vocabulary
-    anyOf:
-    - type: string
-    - type: number
-    - $ref: '#/$defs/DefinedTerm'
+    description: >-
+      The reported result of the quality measure: a string, or an @id reference, a
+      schema:DefinedTerm or an inline skos:Concept for a result taken from a vocabulary (the
+      shared cdifConceptOrTermOrString union since 2026-12-14). Not a number (review S49).
+      The measure itself is identified in dqv:isMeasurementOf.
+    $ref: ../../cdifDataType/cdifConceptOrTermOrString/schema.yaml
 required:
+- '@type'
 - 'dqv:isMeasurementOf'
 - 'dqv:value'
-$defs:
-  DefinedTerm:
-    $ref: ../../schemaorgProperties/definedTerm/schema.yaml

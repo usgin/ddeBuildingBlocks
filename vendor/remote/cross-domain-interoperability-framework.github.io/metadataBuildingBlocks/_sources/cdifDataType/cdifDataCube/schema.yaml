@@ -1,7 +1,7 @@
 ---
 $schema: https://json-schema.org/draft/2020-12/schema
 title: Data Cube Type
-description: Multi-dimensional data cube structure using DDI-CDI. Typed as ada:dataCube and cdi:StructuredDataSet
+description: Multi-dimensional data cube structure using DDI-CDI. Typed as cdi:StructuredDataSet
   per CDIF 2026 alignment.
 type: object
 properties:
@@ -9,18 +9,43 @@ properties:
     type: array
     items:
       type: string
-    allOf:
-    - contains:
-        const: cdi:StructuredDataSet
+    contains:
+      const: cdi:StructuredDataSet
   cdif:hasPhysicalMapping:
     type: array
+    minItems: 1
     description: Links variables to their physical representation in this dataset.
+      Required, with at least one mapping.
     items:
       allOf:
       - $ref: ../../cdifDataType/cdifPhysicalMapping/schema.yaml
       - type: object
         properties:
-          cdi:locator:
+          cdif:locator:
             type: string
             description: String that can be used by software to locate values of the variable in this
               physical dataset (DDI-CDI LocatorMapping.locator).
+      # An item typed cdif:TextMapping or cdif:LocatorMapping is also held to that
+      # specialization.
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              contains:
+                const: 'cdif:TextMapping'
+        then:
+          $ref: ../../cdifDataType/cdifTextMapping/schema.yaml
+      - if:
+          required: ['@type']
+          properties:
+            '@type':
+              contains:
+                const: 'cdif:LocatorMapping'
+        then:
+          $ref: ../../cdifDataType/cdifLocatorMapping/schema.yaml
+# Without mappings a data cube says nothing about its contents, so they are
+# required. @type is required because the contains above is checked only when
+# @type is present.
+required:
+- '@type'
+- 'cdif:hasPhysicalMapping'

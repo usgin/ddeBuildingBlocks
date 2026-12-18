@@ -4,7 +4,6 @@
 @prefix xsd:         <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema:      <http://schema.org/>.
 @prefix cdifd:       <https://cdif.org/validation/0.1/shacl#> .
-@base <https://www.ogc.org/rules/template/> .
 
 cdifd:CDIFIdentifierShape
     a sh:NodeShape ;
@@ -42,23 +41,55 @@ cdifd:CDIFIdentifierShape
             sh:path schema:url ;
             sh:minCount 1 ;
             sh:datatype xsd:string ;
-            # sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$";
-            sh:pattern "^https?:\\/\\/[^\\s]+$" ;
-            sh:message "identifier rules. schema:url is expected to be a resolvable HTTP URI, but we aren't testing to see if the URL resolves..."]
-            ] 
+            # Any URI scheme, matching the schema's format: uri, so a doi: url is
+            # accepted; the http(s) preference is a Warning below.
+            sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ;
+            sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..."]
+            ]
     );
+    # Value checks OUTSIDE the sh:or above: inside it, each datatype runs only on
+    # the branch that decides the or, so a valid schema:url would let `schema:value: 42`
+    # through and vice versa. No minCount -- presence is the or's business.
+    sh:property [
+            sh:path schema:value ;
+            sh:datatype xsd:string ;
+            sh:message "identifier rules. schema:value of an identifier, if given, must be a string."
+        ];
+    sh:property [
+            sh:path schema:url ;
+            sh:datatype xsd:string ;
+            sh:message "identifier rules. schema:url of an identifier, if given, must be a string."
+        ];
+    # The http(s) preference, kept as advice: the url patterns accept any
+    # URI scheme. Also reaches the PropertyValue under a DefinedTerm propertyID,
+    # which is an object of schema:identifier and so selected by this shape.
+    sh:property [
+            sh:path schema:url ;
+            sh:pattern "^https?://[^\\s]+$" ;
+            sh:severity sh:Warning ;
+            sh:message "identifier rules. schema:url should be a resolvable http(s) URL, e.g. https://doi.org/10.5066/F7VX0DMQ."
+        ];
+    # Presence and value are separate shapes, so a propertyID that is
+    # present but malformed is not told it is missing.
     sh:property [
             sh:path schema:propertyID ;
             sh:minCount 1 ;
             sh:severity sh:Warning ;
+            sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme. Get values from https://registry.identifiers.org/registry/ for interoperability"
+        ] ;
+    sh:property [
+            sh:path schema:propertyID ;
+            sh:severity sh:Warning ;
             sh:or (
         	[sh:nodeKind sh:IRI]
+        	# Floor 1, not 5: 5 would reject canonical scheme
+        	# names such as DOI, ARK, URN and ISBN. 1 still rejects "".
         	[sh:datatype xsd:string ;
-               sh:minLength 5 ]
+               sh:minLength 1 ]
         	[sh:class schema:DefinedTerm ]
-        )];
-            sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme.Get values from https://registry.identifiers.org/registry/ for interoperability"
-        ;
+        ) ;
+            sh:message "identifier rules. schema:propertyID, if given, must be an IRI, a non-empty string, or a schema:DefinedTerm naming the identifier scheme."
+        ] ;
     sh:message "identifier rules. the context of an identifier, the PropertyValue provides the identifier value string-- either as a schema:value or a url. The value can be either a full URI or identifier token part of URI if a url is provided. url value must be a resolvable URI that identifies the resource."
      .
      
@@ -66,9 +97,6 @@ cdifd:CDIFIdentifierTypeTermShape
     a sh:NodeShape ;
     sh:target [
 	  a sh:SPARQLTarget ;
-	  sh:prefixes (
-         [ sh:prefix "schema" ; sh:namespace "http://schema.org/" ]
-       );
       sh:select  """
       PREFIX schema: <http://schema.org/>
       SELECT DISTINCT ?this
@@ -98,14 +126,68 @@ cdifd:CDIFIdentifierTypeTermShape
                         sh:path schema:url ;
                         sh:minCount 1 ;
                         sh:datatype xsd:string ;
-                        # sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$";
-                        sh:pattern "^https?:\\/\\/[^\\s]+$" ;
-                        sh:message "identifier rules. value must be a resolvable URL, but we aren't testing to see if the URL resolves..... Can't get xsd:anyURI to work with JSON Schema validation..."]
+                        # Any URI scheme, as in CDIFIdentifierShape.
+                        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ;
+                        sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..."]
                         ] 
                     );
             ]
 		)]);
 		sh:message "identifier rules. a defined term should have an identifier that is a resolvable URI" ; 
 		];
-	sh:message "identifier rules. A Term must have a name (label) or an identifier. It should have both!." 
+	sh:message "A DefinedTerm used as a schema:propertyID should have a schema:identifier." 
 	.
+
+
+# The next two shapes apply to every schema:additionalType and schema:propertyID
+# value. They live in this file because every profile's bundle reaches it.
+cdifd:AdditionalTypeUriShouldBeIRIShape
+# JSON-LD semantic policy: if a schema:additionalType value looks like a URI or
+# CURIE (matches "prefix:localname" or full IRI), it must be serialized as an
+# IRI reference (in JSON-LD: {"@id": "..."}), not as a string literal.
+# Free-label strings (e.g. "MaterialSample") are permitted as strings, and
+# schema:DefinedTerm objects (blank node or named IRI) are also permitted.
+    a sh:NodeShape ;
+    sh:targetObjectsOf schema:additionalType ;
+    sh:or (
+        # OK: it's an IRI reference (RDF IRI node)
+        [ sh:nodeKind sh:IRI ]
+        # OK: it's a schema:DefinedTerm object (any node kind)
+        [ sh:class schema:DefinedTerm ]
+        # OK: it's a string literal that does NOT look like a URI or CURIE
+        [
+            sh:datatype xsd:string ;
+            sh:not [
+                sh:pattern "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s\"]+$"
+            ]
+        ]
+    ) ;
+    sh:severity sh:Violation ;
+    sh:message "schema:additionalType must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {\"@id\":\"...\"}; an inline skos:Concept needs an @id." .
+
+
+cdifd:PropertyIDUriShouldBeIRIShape
+# JSON-LD semantic policy: if a schema:propertyID value looks like a URI or
+# CURIE (matches the RFC 3986 scheme-like pattern "prefix:localname"), it
+# must be serialized as an IRI reference (in JSON-LD: {"@id": "..."}),
+# not as a string literal. Free-label strings (e.g. "temperature") are
+# permitted as strings. Purpose: strings that look like URIs but are
+# serialized as literals do NOT participate in RDF entailment as
+# resource references, which defeats interoperability.
+    a sh:NodeShape ;
+    sh:targetObjectsOf schema:propertyID ;
+    sh:or (
+        # OK: it's an IRI reference (RDF IRI node)
+        [ sh:nodeKind sh:IRI ]
+        # OK: it's a schema:DefinedTerm blank node/object
+        [ sh:class schema:DefinedTerm ]
+        # OK: it's a string literal that does NOT look like a URI or CURIE
+        [
+            sh:datatype xsd:string ;
+            sh:not [
+                sh:pattern "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s\"]+$"
+            ]
+        ]
+    ) ;
+    sh:severity sh:Violation ;
+    sh:message "schema:propertyID must be a JSON-LD IRI reference, a schema:DefinedTerm, or a label string that does not look like a URI or CURIE. Write a URI or CURIE as {\"@id\":\"...\"}." .

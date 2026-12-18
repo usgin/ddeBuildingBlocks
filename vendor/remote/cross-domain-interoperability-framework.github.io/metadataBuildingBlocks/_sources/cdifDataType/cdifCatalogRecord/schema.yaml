@@ -1,6 +1,11 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 type: object
-description: see https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion
+description: >-
+  A catalog record, the metadata about a CDIF description. It is typed
+  schema:Dataset and marked as a catalog record by the IRI reference {"@id":
+  "dcat:CatalogRecord"} in schema:additionalType. dcat:CatalogRecord is never an @type,
+  on this node or any other. See
+  https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion
   on how to make assertion about the sample registration and metadata distinct from statements about the
   physical object
 properties:
@@ -10,12 +15,19 @@ properties:
       type: string
     contains:
       const: "schema:Dataset"
+    not:
+      contains:
+        enum: ['dcat:CatalogRecord', 'http://www.w3.org/ns/dcat#CatalogRecord']
     minItems: 1
   'schema:additionalType':
     type: array
-    description: additional type assertions for the catalog record node. dcat:CatalogRecord is required.
+    description: >-
+      Additional type assertions for the catalog record node. Must include the IRI reference
+      {"@id": "dcat:CatalogRecord"}. The string "dcat:CatalogRecord" does not count: in JSON-LD a
+      string is a literal, not the dcat:CatalogRecord class, so it would not mark the node as a
+      catalog record. Other types may be added, also as IRI references.
     items:
-      $ref: '#/$defs/cdifConceptOrTermOrString'
+      $ref: ../objectReference/schema.yaml
     contains:
       type: object
       additionalProperties: false
@@ -28,6 +40,12 @@ properties:
   '@id':
     type: string
     description: identifier for the metadata record
+  'schema:description':
+    type: string
+    description: >-
+      Free-text description of the metadata record -- what it is and where it came from, not
+      the resource it describes. Declared so the property the implementation guide documents is
+      type-checked.
   'schema:about':
     description: "this must be the @id value of the node containing the resource description metadata"
     $ref: ../objectReference/schema.yaml
@@ -37,17 +55,20 @@ properties:
       description: "uri for specifications that this metadata record conforms to"
       $ref: ../objectReference/schema.yaml
     minItems: 1
-    description: uri for specifications that this metadata record conforms to. Minimimally should specify
+    description: uri for specifications that this metadata record conforms to. Minimally should specify
       uri for CDIF discovery profile.
   'schema:maintainer':
     description: Identification of the agent that maintains the metadata, with contact information. Should include person name and affiliation, or position name and affiliation, or just organization name. e-mail address is preferred contact information.
     anyOf:
     - $ref: '#/$defs/Person'
     - $ref: '#/$defs/Organization'
+    - $ref: '../objectReference/schema.yaml'
+      description: >-
+        An object reference (an @id only) to a Person or Organization described elsewhere in the document.
   'schema:sdDatePublished':
-    description: date of most recent update to the metadata content
+    description: ISO 8601 date of the most recent update to the metadata content; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
     type: string
-    format: date
+    pattern: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])?)?)?)?$'
   'schema:includedInDataCatalog':
     type: object
     description: identify the source for the origin the metadata record.
@@ -68,11 +89,16 @@ properties:
       'schema:url':
         type: string
         format: uri
+        pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:[^\s]*$'
         description: locator to access a landing page for the collection or catalog
       'schema:identifier':
-        $ref: '#/$defs/Identifier'
+        anyOf:
+        - type: string
+        - $ref: '#/$defs/Identifier'
         description: identifier for the collection or catalog; use identifier_type to provide information
           on identifier scheme and context for identifier
+    required:
+    - '@type'
 required:
 - schema:about
 - dcterms:conformsTo
@@ -80,8 +106,6 @@ required:
 - '@type'
 - '@id'
 $defs:
-  cdifConceptOrTermOrString:
-    $ref: ../cdifConceptOrTermOrString/schema.yaml
   Identifier:
     $ref: '../../schemaorgProperties/identifier/schema.yaml'
   Person:
