@@ -40,61 +40,67 @@ allOf:
         const: schema:WebAPI
       description: Must include schema:WebAPI since the resource itself is a service.
     'schema:serviceType':
-      description: DDE service type classification from the ServiceTypeCode codelist.
-      type: object
-      properties:
-        '@type':
-          contains:
-            const: schema:DefinedTerm
-        'schema:inDefinedTermSet':
-          const: 'dde:codelist/ServiceTypeCode'
-        'schema:termCode':
-          type: string
-          enum:
-          # Category 1: Data services
-          - 'DataService>DataAccess'
-          - 'DataService>DataWorkflow'
-          - 'DataService>DataProcessing'
-          - 'DataService>MapView'
-          - 'DataService>Other'
-          # Category 2: Knowledge services
-          - DDE_GeoscienceKnowledgeDirectory
-          - DDE_GeoscienceKnowledgeContent
-          - DDE_KnowledgeReasoning
-          - DDE_DeepShovel
-          - DDE_Scholar
-          - DDE_OtherKnowledge
-          # Category 3: Platform services
-          - DDE_PlatformCatalogue
-          - DDE_PlatformRegistry
-          - DDE_PlatformModel
-          - DDE_PlatformCloudComputing
-          - DDE_PlatformAnnotation
-          - DDE_API_Information
-          - DDE_EarthExplorer
-          - 'DDE_Platform>DataEvaluation'
-          - 'DDE_Platform>DataIdentifier'
-          - 'DDE_Platform>Other'
-          # Category 4: Thematic services
-          - 'Theme>MineralResourceAssessment'
-          - 'Theme>GeologicMapping'
-          - 'Theme>GeologicalTime'
-          - 'Theme>GeologicalOccurrence'
-          - 'Theme>Dinosaur'
-          - 'Theme>GeographicName'
-          - 'Theme>GeomorphologyMapping'
-          - 'Theme>GeoscienceStandard'
-          - 'Theme>Other'
-          # Categories 5-9: Generic services
-          - VocabularyService
-          - RegistryService
-          - DiscoveryService
-          - ViewService
-          - OtherService
-      required:
-      - '@type'
-      - 'schema:inDefinedTermSet'
-      - 'schema:termCode'
+      description: >-
+        DDE service type classification from the ServiceTypeCode codelist. An
+        array, as CDIF's webAPI requires since 2026-12; at least one item must
+        be a ServiceTypeCode term.
+      type: array
+      contains:
+        type: object
+        properties:
+          '@type':
+            contains:
+              const: schema:DefinedTerm
+          'schema:inDefinedTermSet':
+            const: 'dde:codelist/ServiceTypeCode'
+          'schema:termCode':
+            type: string
+            enum:
+            # Category 1: Data services
+            - 'DataService>DataAccess'
+            - 'DataService>DataWorkflow'
+            - 'DataService>DataProcessing'
+            - 'DataService>MapView'
+            - 'DataService>Other'
+            # Category 2: Knowledge services
+            - DDE_GeoscienceKnowledgeDirectory
+            - DDE_GeoscienceKnowledgeContent
+            - DDE_KnowledgeReasoning
+            - DDE_DeepShovel
+            - DDE_Scholar
+            - DDE_OtherKnowledge
+            # Category 3: Platform services
+            - DDE_PlatformCatalogue
+            - DDE_PlatformRegistry
+            - DDE_PlatformModel
+            - DDE_PlatformCloudComputing
+            - DDE_PlatformAnnotation
+            - DDE_API_Information
+            - DDE_EarthExplorer
+            - 'DDE_Platform>DataEvaluation'
+            - 'DDE_Platform>DataIdentifier'
+            - 'DDE_Platform>Other'
+            # Category 4: Thematic services
+            - 'Theme>MineralResourceAssessment'
+            - 'Theme>GeologicMapping'
+            - 'Theme>GeologicalTime'
+            - 'Theme>GeologicalOccurrence'
+            - 'Theme>Dinosaur'
+            - 'Theme>GeographicName'
+            - 'Theme>GeomorphologyMapping'
+            - 'Theme>GeoscienceStandard'
+            - 'Theme>Other'
+            # Categories 5-9: Generic services
+            - VocabularyService
+            - RegistryService
+            - DiscoveryService
+            - ViewService
+            - OtherService
+        required:
+        - '@type'
+        - 'schema:inDefinedTermSet'
+        - 'schema:termCode'
+      minContains: 1
     'schema:dataset':
       type: array
       description: Datasets operated on by the service (DDE operatedDataset).

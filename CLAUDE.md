@@ -170,13 +170,13 @@ Two cliffs make older green runs meaningless: a run before **2026-10-09** predat
 Every run ends with a line like:
 
 ```
-SHACL: 0 violation(s), 12 warning(s), 7 info across 17 example(s) [15 local + 28 vendored shape files]
+SHACL: 0 violation(s), 14 warning(s), 1 info across 17 example(s) [15 local + 36 vendored shape files]
 ```
 
 `sh:Violation` fails the run; `sh:Warning` and `sh:Info` are CDIF recommendations, reported but not
 fatal. `--no-shacl` skips the pass; `--refresh-shapes` re-fetches and re-pins the shapes (the URL set
 is derived from `vendor/remote-lock.json` — the `rules.shacl` beside each vendored schema — so
-vendoring a new remote block brings its shapes along; 4 of the 32 blocks have none).
+vendoring a new remote block brings its shapes along; not every block has one).
 
 **It needs `rdflib` and `pyshacl`, and this repo has no dependency manifest.** Without them the pass
 prints a notice and is **skipped**, so `17 passed` can be read as a clean bill of health for a layer
@@ -226,7 +226,7 @@ $defs:
     $ref: https://cross-domain-interoperability-framework.github.io/metadataBuildingBlocks/_sources/profiles/cdifProfile/cdifCore/schema.yaml
 ```
 
-Those URLs are **vendored and pinned**: a copy of each lives under `vendor/remote/` (32 schemas — the
+Those URLs are **vendored and pinned**: a copy of each lives under `vendor/remote/` (43 schemas as of 2026-12-18 — the
 transitive closure, since CDIF's blocks `$ref` each other) with its SHA-256 in
 `vendor/remote-lock.json`. Resolution reads the vendored copy, so an upstream restructure no longer
 breaks a build silently; it shows up the next time someone runs `--refresh-remote`, as a lock diff.
@@ -292,10 +292,14 @@ GitHub Pages on that workflow's success.
 
 ## Current state (2026-12-18)
 
-`python tools/validate_examples.py` reports **17 passed, 0 failed** with **0 SHACL violations**
-(12 warnings, 7 info — all advisory), and `--live` agrees. Keep it there: run the suite before and
-after any change. (The 2026-10-22 baseline was 19 warnings; the published register was not
-re-compared after the move to CDIF 2.0.)
+Re-pinned to the mBB snapshot of 2026-12-18. `python tools/validate_examples.py` reports
+**17 passed, 0 failed** with **0 SHACL violations** (14 warnings, 1 info — all advisory), and
+`--live` agrees. Keep it there: run the suite before and after any change.
+
+**CI validates against upstream's live shapes, not `vendor/`**, so when CDIF changes, the register
+goes red before the local suite does. On 2026-12-18 a push with no schema changes took the register
+from 1 failed block to 7, purely on mBB's 2026-12-14/16 SHACL changes. To see what CI will see
+without touching `vendor/`, run `--refresh-shapes` in a throwaway `git worktree`.
 
 `.gitattributes` (`* text=auto eol=lf`, added 2026-12-18) stores text as LF. Before it, with
 `core.autocrlf` on, regenerated `resolvedSchema.json` files listed as modified while their blob
@@ -307,25 +311,17 @@ nothing. The `build/**/_visited_properties.tsv` files are still CRLF in the inde
 reports are "failed" on nothing but warnings and info. Do not read them as breakage, and do not chase
 them as bugs — check the severities inside before acting.
 
-Four URI-valued literals must **stay** literals, and two CDIF shape files disagree about why.
-`schema:propertyID` in `ddeCore`, `DDEDiscovery`, `DDEDocument` and `DDESemanticResource` matches the
-URI/CURIE pattern that `additionalProperty/rules.shacl` says must be serialized `{"@id": …}`, but
-those four sit inside `schema:identifier`, which `cdifCore`'s `cdifd:resourceIdentifierProperty`
-constrains with an `sh:or` whose PropertyValue branch requires `schema:propertyID` to be
-`sh:datatype xsd:string`. The `sh:severity sh:Warning` on that inner shape softens only a direct
-report — inside an `sh:or` it still decides conformance — so an IRI `propertyID` fails the branch,
-the whole `or` fails, and the outer `sh:Violation` fires with "An identifier for the documented
-resource must be provided".
+URI-valued `schema:propertyID`s are written `{"@id": …}` (`ddeCore`, `DDEDiscovery`, `DDEDocument`,
+`DDESemanticResource`), as `additionalProperty`'s `PropertyIDUriShouldBeIRIShape` requires — a
+Violation since mBB 2026-12. Until then they had to stay literals, because `cdifCore`'s identifier
+shape required `sh:datatype xsd:string`; upstream now accepts `sh:or (string, IRI)` there.
+`DDEDiscovery/rules.shacl` carries its **own copy** of that identifier shape and had to be
+updated to match — local copies of CDIF shapes go stale silently, so check them when CDIF changes.
 
-**So converting them trades zero violations for one.** This was tried on 2026-10-22 and reverted;
-the two rules cannot both be satisfied for an identifier whose scheme is a registry URI, and it is
-worth raising upstream. The four are only unflagged by the first rule because `additionalProperty`'s
-shapes are outside their `$ref` closure — that is luck, not design.
+`DDEDiscovery`'s `schema:propertyID` value `"Wikidata"` is a free label, does **not** match the
+URI/CURIE pattern, and stays a string.
 
-Separately, `DDEDiscovery`'s `schema:propertyID` value `"Wikidata"` is a free label, does **not**
-match the pattern, and must not be converted either.
-
-Aligned with CDIF 2.0 as of 2026-11-17, pinned in `vendor/remote-lock.json` and `vendor/shapes-lock.json`.
+Aligned with CDIF 2.0 (mBB snapshot of 2026-12-18), pinned in `vendor/remote-lock.json` and `vendor/shapes-lock.json`.
 The 2026-10 resolve picked up an upstream refactor of the reference and concept types — every
 block's `$defs` changed name even where constraints did not:
 
@@ -355,7 +351,13 @@ These broke every example at once and will break the next one written from an ol
   `schema:license`, `schema:conditionsOfAccess` and `schema:documentation`, and carrying the name is
   what schema.org and `cdifCore`'s own description recommend. `schema:url` is required when `@type`
   includes `schema:CreativeWork`. A plain string or `{"@id": <uri>}` is still valid.
-- `time:hasTRS` is a string URI, not `{"@id": …}`.
+- `time:hasTRS` is a string URI or `{"@id": …}`. A named-era bound (`time:intervalStartedBy`,
+  `time:intervalFinishedBy`) must be `{"@id": …}`, and a `time:hasEnd`/`time:hasBeginning` beside it
+  needs `time:inTimePosition` (or `time:inXSDDate`).
+- `schema:relatedLink` LinkRoles require `schema:target` (prefixed — a bare `target` key fails).
+- A dataset with `schema:hasPart` must also carry `schema:Collection` in `@type`.
+- CDIF webAPI's `schema:serviceType` and `schema:termsOfService` are **arrays**; `DDEWebAPI`
+  constrains `serviceType` with `contains` + `minContains`.
 - `prov:wasDerivedFrom` items are a string or `{"@id"}` only — `additionalProperties: false`, so no
   `@type`/`schema:name` alongside.
 - `schema:instrument` sits directly on the activity (not inside `prov:used`, whose role-keyed

@@ -54,7 +54,9 @@ cdifd:resourceIdentifierProperty
 		[sh:class  schema:PropertyValue ;
 			sh:property
 				[sh:path schema:propertyID ;
-				  sh:datatype xsd:string ;
+				  # a name string, or (preferably) a URI as an IRI reference -- as cdifCore
+				  # has it, so the JSON-LD IRI policy (PropertyIDUriShouldBeIRIShape) does not conflict
+				  sh:or ( [ sh:datatype xsd:string ] [ sh:nodeKind sh:IRI ] ) ;
 				  sh:severity sh:Warning ;
 				  sh:message "If specifying an identifier via the PropertyValue, the scheme must be identified"
 				];
