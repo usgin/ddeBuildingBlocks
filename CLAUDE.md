@@ -72,9 +72,10 @@ record therefore carries three — `cdif/core/2.0`, `cdif/manifest/2.0` and
 `cdif/dde/1.0/DDECollection` — and dropping any one of them fails validation. Verified that way
 2026-11-15 (against 1.1; the CDIF pins moved to 2.0 on 2026-11-17, commit `7bcd8d4`).
 
-Untracked `conformance.json` drafts sat beside each profile on 2026-12-18 (CDIF
-conformance-declaration 0.2, self-described "DRAFT, generated from schema.yaml; not reviewed").
-Their generator is not in this repo. Do not commit them without the maintainer's review.
+Each profile also carries a `conformance.json` (CDIF conformance-declaration 0.2), which CDIF
+validation processing needs. They were generated from `schema.yaml` by a tool outside this repo and
+still describe themselves as "DRAFT … not reviewed"; keep them in step when a profile's resource-type
+codes or CDIF pins change.
 
 **Property blocks declare none.** Until 2026-11-15 `ddeCore` pinned
 `https://w3id.org/cdif/bbr/metadata/DDEproperties/ddeCore` through a `ddeCatalogRecord`
@@ -296,9 +297,10 @@ GitHub Pages on that workflow's success.
 after any change. (The 2026-10-22 baseline was 19 warnings; the published register was not
 re-compared after the move to CDIF 2.0.)
 
-The 12 `resolvedSchema.json` files that show as modified differ only in line endings
-(`git diff --ignore-cr-at-eol` is empty): `core.autocrlf` is `true` and there is no
-`.gitattributes`, so a regenerate makes them look changed. Do not commit them as a content change.
+`.gitattributes` (`* text=auto eol=lf`, added 2026-12-18) stores text as LF. Before it, with
+`core.autocrlf` on, regenerated `resolvedSchema.json` files listed as modified while their blob
+matched HEAD. If that recurs, `git add` the files refreshes the stale index entry and stages
+nothing. The `build/**/_visited_properties.tsv` files are still CRLF in the index; leave them to CI.
 
 **The register's 12 `build/tests/**/example_1_1.validation_failed.txt` files are expected.**
 `bblocks-postprocess` marks a report failed on *any* SHACL result, advisory ones included, so 12
